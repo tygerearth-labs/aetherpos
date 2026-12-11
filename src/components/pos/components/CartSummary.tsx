@@ -10,7 +10,7 @@
 import React from 'react'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Coins, Tag, AlertTriangle } from 'lucide-react'
+import { Coins, Tag, AlertTriangle, PiggyBank } from 'lucide-react'
 
 /** Props for CartSummary */
 export interface CartSummaryProps {
@@ -145,6 +145,18 @@ export default function CartSummary(props: CartSummaryProps) {
             <Tag className="h-3 w-3" strokeWidth={1.5} /> {promoName || 'Promo'}
           </span>
           <span className="text-emerald-400 font-medium tabular-nums">-{formatCurrency(promoDiscount)}</span>
+        </div>
+      )}
+
+      {/* Total Potongan — consolidated savings row (manual + promo + points) */}
+      {(manualDiscountTotal + pointsDiscount + promoDiscount) > 0 && (
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-emerald-300 flex items-center gap-1 font-medium">
+            <PiggyBank className="h-3 w-3" strokeWidth={1.5} /> Total Potongan
+          </span>
+          <span className="text-emerald-300 font-semibold tabular-nums">
+            -{formatCurrency(manualDiscountTotal + pointsDiscount + promoDiscount)}
+          </span>
         </div>
       )}
 

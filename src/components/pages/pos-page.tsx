@@ -50,7 +50,7 @@ import { BarcodeScannerDialog } from '@/components/shared/barcode-scanner-dialog
 import {
   Search, Plus, Minus, Trash2, ShoppingCart, ShoppingBag, Package, PackageSearch, Loader2, Check, X,
   User, UserPlus, Coins, Wifi, WifiOff, RefreshCw, RefreshCcw, CloudOff, Tag, AlertTriangle,
-  ChevronLeft, ChevronRight, Pencil, History, Clock, Printer,
+  ChevronLeft, ChevronRight, Pencil, History, Clock, Printer, PiggyBank,
   LayoutGrid, Layers, Banknote, HandCoins, QrCode, CreditCard, ArrowLeftRight,
   ChevronDown, Store, Calendar, TrendingUp, ScanLine, Database, Eraser, Phone, PackageX,
 } from 'lucide-react'
@@ -68,6 +68,19 @@ import { usePosCustomers } from '@/components/pos/hooks/use-pos-customers'
 import { usePosCart } from '@/components/pos/hooks/use-pos-cart'
 import { usePosCheckout } from '@/components/pos/hooks/use-pos-checkout'
 import type { CalcPromo } from '@/lib/pos/pos-calc'
+
+/** Promo selected in the POS cart — carries BUY_X fields needed by the calc engine. */
+interface SelectedPromoState {
+  id: string
+  name: string
+  type: string
+  value: number
+  minPurchase?: number | null
+  maxDiscount?: number | null
+  buyMinQty?: number | null
+  discountType?: string | null
+  categoryId?: string | null
+}
 import type { Product, ProductVariant, CartItem } from '@/components/pos/hooks/use-pos-products'
 import type { Customer } from '@/components/pos/hooks/use-pos-customers'
 import type { PendingTransactionRow, LastReceiptRow } from '@/lib/pos/pos-db'
@@ -78,7 +91,7 @@ export default function PosPage() {
   const { data: session } = useSession()
 
   // ── Shared state (owned by orchestrator) ──
-  const [selectedPromo, setSelectedPromo] = useState<{ id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null } | null>(null)
+  const [selectedPromo, setSelectedPromo] = useState<SelectedPromoState | null>(null)
   const [pointsToUse, setPointsToUse] = useState(0)
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'QRIS' | 'DEBIT' | 'TRANSFER'>('CASH')
   const [paidAmount, setPaidAmount] = useState('')
@@ -119,7 +132,16 @@ export default function PosPage() {
   })
 
   const calcPromo: CalcPromo | null = selectedPromo
-    ? { id: selectedPromo.id, type: selectedPromo.type, value: selectedPromo.value, minPurchase: selectedPromo.minPurchase, maxDiscount: selectedPromo.maxDiscount }
+    ? {
+        id: selectedPromo.id,
+        type: selectedPromo.type,
+        value: selectedPromo.value,
+        minPurchase: selectedPromo.minPurchase,
+        maxDiscount: selectedPromo.maxDiscount,
+        buyMinQty: selectedPromo.buyMinQty,
+        discountType: selectedPromo.discountType,
+        categoryId: selectedPromo.categoryId,
+      }
     : null
 
   const cart = usePosCart({
@@ -1027,8 +1049,8 @@ function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, po
   cart: ReturnType<typeof usePosCart>
   customers: ReturnType<typeof usePosCustomers>
   settings: ReturnType<typeof usePosSettings>
-  selectedPromo: { id: string; name: string; type: string; value: number } | null
-  onSelectPromo: (p: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null } | null) => void
+  selectedPromo: SelectedPromoState | null
+  onSelectPromo: (p: SelectedPromoState | null) => void
   pointsToUse: number
   onPointsChange: (v: string) => void
   checkout: ReturnType<typeof usePosCheckout>
@@ -1201,7 +1223,30 @@ function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, po
             selected={selectedPromo}
             onSelect={onSelectPromo}
             subtotal={cart.subtotal}
+            cartQty={cart.cart.reduce((s, i) => s + i.qty, 0)}
           />
+
+          {/* Info potongan aktif — tampil saat promo terpilih (meski diskon Rp 0,
+              mis. syarat qty belum terpenuhi) supaya kasir tahu status promo. */}
+          {selectedPromo && (
+            <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-emerald-500/[0.06] border border-emerald-500/15">
+              <Tag className="h-3 w-3 text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <div className="min-w-0 text-[10px] leading-relaxed">
+                <p className="text-emerald-300 font-medium truncate">{selectedPromo.name}</p>
+                {cart.promoDiscount > 0 ? (
+                  <p className="text-emerald-400/90">
+                    Potongan aktif: <span className="font-semibold tabular-nums">-{formatCurrency(cart.promoDiscount)}</span>
+                  </p>
+                ) : (
+                  <p className="text-slate-500">
+                    {selectedPromo.type === 'BUY_X_GET_DISCOUNT'
+                      ? `Belum aktif — beli ${selectedPromo.buyMinQty && selectedPromo.buyMinQty > 0 ? selectedPromo.buyMinQty : 2} item untuk mendapat diskon${selectedPromo.discountType === 'NOMINAL' ? ` ${formatCurrency(selectedPromo.value)}` : ` ${selectedPromo.value}%`}.`
+                      : 'Belum aktif — syarat promo belum terpenuhi.'}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {customers.selectedCustomer && settings.settings.loyaltyEnabled && (
             <div className="flex items-center gap-2 pt-1.5 border-t border-white/[0.04]">
@@ -1251,6 +1296,15 @@ function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, po
                 {selectedPromo.name}
               </span>
               <span className="tabular-nums">-{formatCurrency(cart.promoDiscount)}</span>
+            </div>
+          )}
+          {(cart.manualDiscountTotal + cart.pointsDiscount + cart.promoDiscount) > 0 && (
+            <div className="flex justify-between text-emerald-300">
+              <span className="flex items-center gap-1">
+                <PiggyBank className="h-2.5 w-2.5" />
+                Total Potongan
+              </span>
+              <span className="tabular-nums font-semibold">-{formatCurrency(cart.manualDiscountTotal + cart.pointsDiscount + cart.promoDiscount)}</span>
             </div>
           )}
           {cart.ppnAmount > 0 && (
@@ -1630,11 +1684,25 @@ function CustomerSelector({ customers }: { customers: ReturnType<typeof usePosCu
 
 // ==================== PROMO SELECTOR (minimal, neutral Tag icon) ====================
 
-function PromoSelector({ promos, selected, onSelect, subtotal }: {
-  promos: Array<{ id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null }>
+/** Human label for a promo, e.g. "Diskon 20%" or "Beli 2 · Diskon 20%". */
+function promoLabel(p: { type: string; value: number; buyMinQty?: number | null; discountType?: string | null }): string {
+  const valueText = p.type === 'BUY_X_GET_DISCOUNT'
+    ? ((p.discountType || 'PERCENTAGE') === 'NOMINAL' ? formatCurrency(p.value) : `${p.value}%`)
+    : (p.type === 'PERCENTAGE' ? `${p.value}%` : formatCurrency(p.value))
+  if (p.type === 'BUY_X_GET_DISCOUNT') {
+    const n = p.buyMinQty && p.buyMinQty > 0 ? p.buyMinQty : 2
+    return `Beli ${n} · Diskon ${valueText}`
+  }
+  return `Diskon ${valueText}`
+}
+
+function PromoSelector({ promos, selected, onSelect, subtotal, cartQty }: {
+  promos: Array<{ id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null; buyMinQty?: number | null; discountType?: string | null; categoryId?: string | null; categoryName?: string | null }>
   selected: { id: string; name: string } | null
-  onSelect: (p: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null } | null) => void
+  onSelect: (p: SelectedPromoState | null) => void
   subtotal: number
+  /** Total qty in cart — used to disable BUY_X promos whose threshold is not met. */
+  cartQty: number
 }) {
   if (promos.length === 0) return null
   return (
@@ -1646,15 +1714,32 @@ function PromoSelector({ promos, selected, onSelect, subtotal }: {
           value={selected?.id || ''}
           onChange={(e) => {
             const p = promos.find(pp => pp.id === e.target.value)
-            onSelect(p || null)
+            onSelect(p ? {
+              id: p.id,
+              name: p.name,
+              type: p.type,
+              value: p.value,
+              minPurchase: p.minPurchase ?? null,
+              maxDiscount: p.maxDiscount ?? null,
+              buyMinQty: p.buyMinQty ?? null,
+              discountType: p.discountType ?? null,
+              categoryId: p.categoryId ?? null,
+            } : null)
           }}
         >
           <option value="">Tanpa Promo</option>
-          {promos.map((p) => (
-            <option key={p.id} value={p.id} disabled={!!p.minPurchase && subtotal < p.minPurchase}>
-              {p.name} ({p.type === 'PERCENTAGE' ? `${p.value}%` : formatCurrency(p.value)})
-            </option>
-          ))}
+          {promos.map((p) => {
+            const belowMinPurchase = !!p.minPurchase && subtotal < p.minPurchase
+            const isBuyX = p.type === 'BUY_X_GET_DISCOUNT'
+            const minQty = isBuyX && p.buyMinQty && p.buyMinQty > 0 ? p.buyMinQty : (isBuyX ? 2 : 0)
+            const belowMinQty = isBuyX && cartQty < minQty
+            const disabled = belowMinPurchase || belowMinQty
+            return (
+              <option key={p.id} value={p.id} disabled={disabled}>
+                {p.name} ({promoLabel(p)}){disabled ? ' — belum memenuhi syarat' : ''}
+              </option>
+            )
+          })}
         </select>
         <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
       </div>

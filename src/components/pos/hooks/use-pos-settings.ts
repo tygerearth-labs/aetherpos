@@ -64,6 +64,12 @@ export interface PromoInfo {
   maxDiscount: number | null
   active: boolean
   validUntil: string | null
+  // ── BUY_X_GET_DISCOUNT fields (FIX: previously dropped → POS could not
+  //    evaluate "Beli N Diskon X%" promos) ──
+  buyMinQty: number | null
+  discountType: string | null
+  categoryId: string | null
+  categoryName: string | null
 }
 
 // ==================== DEFAULTS ====================
@@ -240,6 +246,10 @@ export function usePosSettings(options: UsePosSettingsOptions): UsePosSettingsRe
               minPurchase: p.minPurchase ? Number(p.minPurchase) : null,
               maxDiscount: p.maxDiscount ? Number(p.maxDiscount) : null,
               active: Boolean(p.active), validUntil: (p.validUntil as string) || null,
+              buyMinQty: p.buyMinQty ? Number(p.buyMinQty) : null,
+              discountType: (p.discountType as string) || null,
+              categoryId: (p.categoryId as string) || null,
+              categoryName: (p.category as { name?: string } | null)?.name || null,
             }))
             setAvailablePromos(promos)
             // Cache promos to posDB
@@ -248,6 +258,8 @@ export function usePosSettings(options: UsePosSettingsOptions): UsePosSettingsRe
               const cached: CachedPromo[] = promos.map(p => ({
                 id: p.id, name: p.name, type: p.type, value: p.value,
                 minPurchase: p.minPurchase, maxDiscount: p.maxDiscount,
+                buyMinQty: p.buyMinQty, discountType: p.discountType,
+                categoryId: p.categoryId, categoryName: p.categoryName,
                 active: p.active, validUntil: p.validUntil, cachedAt: Date.now(),
               }))
               await db.promos.clear()
@@ -262,6 +274,8 @@ export function usePosSettings(options: UsePosSettingsOptions): UsePosSettingsRe
             setAvailablePromos(cached.map(p => ({
               id: p.id, name: p.name, type: p.type, description: '', value: p.value,
               minPurchase: p.minPurchase, maxDiscount: p.maxDiscount,
+              buyMinQty: p.buyMinQty ?? null, discountType: p.discountType ?? null,
+              categoryId: p.categoryId ?? null, categoryName: p.categoryName ?? null,
               active: p.active, validUntil: p.validUntil,
             })))
           }

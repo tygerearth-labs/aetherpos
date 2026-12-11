@@ -21,6 +21,52 @@ const MAX_ROWS = 500
 const CHUNK_SIZE = 50 // Process in chunks of 50 for better reliability
 
 // ══════════════════════════════════════════════════════════════════
+// SHEET DETECTION — BULK-TEMPLATE + MIGRATION-TEMPLATE COMPATIBILITY
+//
+// The app has two Excel templates users may upload here:
+//  1. Bulk-upload template   : sheets "Produk" / "Panduan" / "Varian Produk"
+//  2. Migration template     : sheets "Produk Non-Varian" / "Produk Varian"
+//                              / "Bahan Baku" / "Komposisi (Resep BOM)"
+//                              / "Panduan Import" / "_Meta"
+//
+// BUGFIX (wrong-file-posted): the old detection used
+//   SheetNames.find(n => normalizeHeader(n).includes('varian'))
+// which matched "Produk Non-Varian" FIRST (it contains the word "varian"),
+// so the real "Produk Varian" sheet was never read. Every non-variant row
+// then errored with "Nama Varian wajib diisi" and zero variants were imported.
+// The helpers below mirror migration/import detectSheetType() semantics.
+// ══════════════════════════════════════════════════════════════════
+
+function normSheetName(name: string): string {
+  return normalizeHeader(name)
+}
+
+/** Guide/instructions sheets are never data sheets. */
+function isGuideSheetName(name: string): boolean {
+  const s = normSheetName(name)
+  return s.includes('panduan') || s.includes('guide') || s.includes('petunjuk')
+}
+
+/** Hidden _Meta sheet (TEMPLATE_VERSION stamp) is never a data sheet. */
+function isMetaSheetName(name: string): boolean {
+  const s = normSheetName(name)
+  return s === 'meta' || s.includes('meta')
+}
+
+/** True only for REAL variant sheets — excludes "non varian". */
+function isVariantSheetName(name: string): boolean {
+  const s = normSheetName(name)
+  if (s.includes('non varian') || s.includes('nonvarian')) return false
+  return s.includes('varian')
+}
+
+/** True for the non-variant product sheet (migration template: "Produk Non-Varian"). */
+function isNonVariantSheetName(name: string): boolean {
+  const s = normSheetName(name)
+  return s.includes('non varian') || s.includes('nonvarian')
+}
+
+// ══════════════════════════════════════════════════════════════════
 // IN-MEMORY SKU GENERATION (Performance + Safety)
 // Generates unique SKUs using local Set with fallback to DB on conflict
 // ══════════════════════════════════════════════════════════════════
@@ -332,7 +378,20 @@ export async function POST(request: NextRequest) {
       return safeJsonError('File tidak dapat dibaca. Pastikan file adalah format Excel (.xlsx/.xls) yang valid.', 400)
     }
 
-    const sheetName = workbook.SheetNames[0]
+    // BUGFIX: pick the MAIN product sheet by name instead of blindly using
+    // SheetNames[0]. Preference order:
+    //   1. "Produk Non-Varian" (migration template)
+    //   2. "Produk" (bulk-upload template) — excludes variant/guide/meta sheets
+    //   3. first sheet that is not variant/guide/meta
+    //   4. fallback SheetNames[0] (single-sheet CSV/simple files)
+    const sheetName =
+      workbook.SheetNames.find((n) => isNonVariantSheetName(n)) ||
+      workbook.SheetNames.find((n) => {
+        const s = normSheetName(n)
+        return (s.includes('produk') || s === 'data produk') && !isVariantSheetName(n) && !isGuideSheetName(n) && !isMetaSheetName(n)
+      }) ||
+      workbook.SheetNames.find((n) => !isVariantSheetName(n) && !isGuideSheetName(n) && !isMetaSheetName(n)) ||
+      workbook.SheetNames[0]
     if (!sheetName) {
       return safeJsonError('File Excel kosong — tidak ada sheet', 400)
     }
@@ -627,8 +686,11 @@ export async function POST(request: NextRequest) {
 
     const variantsToCreate: VariantToCreate[] = []
 
+    // BUGFIX (wrong-file-posted): exclude "non varian" sheets — the old
+    // .includes('varian') check matched "Produk Non-Varian" first, so the real
+    // variant sheet ("Produk Varian" / "Varian Produk") was never processed.
     const variantSheetName = workbook.SheetNames.find(
-      (n) => normalizeHeader(n).includes('varian')
+      (n) => isVariantSheetName(n) && !isGuideSheetName(n) && !isMetaSheetName(n)
     )
 
     if (variantSheetName) {
@@ -637,26 +699,66 @@ export async function POST(request: NextRequest) {
 
       // Optimization #5: Skip if empty
       if (variantRows.length > 0) {
+        // MIGRATION-TEMPLATE COMPATIBILITY:
+        //  - The migration template ("Produk Varian") supports CONTINUATION rows:
+        //    only the first row of a variant group carries NAMA PRODUK*, the rest
+        //    leave it empty. Track the current parent so those rows inherit it.
+        //  - Variant-specific columns take priority (HPP VARIAN (Rp),
+        //    HARGA JUAL VARIAN* (Rp), STOK AWAL VARIAN) before the generic ones,
+        //    so a parent price is never silently reused as the variant price.
+        //  - Parents that are NOT in the main sheet / DB (the common migration
+        //    case: variant-only products) are AUTO-CREATED with hasVariants=true
+        //    instead of erroring "Produk tidak ditemukan".
+        let currentParentName = ''
+
+        // Parents already queued for creation while walking this sheet.
+        const autoCreatedParents = new Map<string, { rowNum: number; price: number }>()
+
+        // In-file duplicate guard: same parent+variant name appearing twice in
+        // the sheet (common in hand-edited files) would otherwise create two
+        // ProductVariant rows with the same name for one product.
+        const inFileSyncSeen = new Set<string>()
+
         for (let i = 0; i < variantRows.length; i++) {
           const vRow = variantRows[i]
           const rowNum = i + 2
 
-          const parentName = String(findColumn(vRow, ['NAMA PRODUK*', 'NAMA PRODUK', 'Nama Produk', 'Nama', 'NAME', 'name', 'Product Name', 'Produk']) || '').trim()
+          const rowParentName = String(findColumn(vRow, ['NAMA PRODUK*', 'NAMA PRODUK', 'Nama Produk', 'Nama', 'NAME', 'name', 'Product Name', 'Produk']) || '').trim()
           const variantName = String(findColumn(vRow, ['NAMA VARIAN*', 'NAMA VARIAN', 'Nama Varian', 'Variant Name', 'Varian']) || '').trim()
           const variantSku = String(findColumn(vRow, ['SKU VARIAN', 'SKU Varian', 'SKU', 'sku']) || '').trim() || null
           const variantBarcode = String(findColumn(vRow, ['BARCODE VARIAN', 'Barcode Varian', 'BARCODE', 'Barcode', 'barcode']) || '').trim() || null
-          const variantHpp = sanitizeNumber(findColumn(vRow, ['HPP (Rp)', 'HPP', 'Harga Pokok', 'harga_pokok', 'Cost', 'Modal']))
-          const variantPrice = sanitizeNumber(findColumn(vRow, ['HARGA JUAL* (Rp)', 'HARGA JUAL (Rp)', 'HARGA JUAL', 'Harga Jual', 'Harga', 'Price', 'harga_jual', 'harga', 'price', 'Sell Price', 'Jual']))
-          const variantStock = sanitizeNumber(findColumn(vRow, ['STOK', 'Stok', 'stok', 'Stock', 'stock', 'QTY', 'qty', 'Quantity', 'Jumlah']))
+          const variantHpp = sanitizeNumber(findColumn(vRow, ['HPP VARIAN (Rp)', 'HPP VARIAN', 'HPP (Rp)', 'HPP', 'Harga Pokok', 'harga_pokok', 'Cost', 'Modal']))
+          const variantPrice = sanitizeNumber(findColumn(vRow, ['HARGA JUAL VARIAN* (Rp)', 'HARGA JUAL VARIAN (Rp)', 'HARGA JUAL VARIAN', 'HARGA JUAL* (Rp)', 'HARGA JUAL (Rp)', 'HARGA JUAL', 'Harga Jual', 'Harga', 'Price', 'harga_jual', 'harga', 'price', 'Sell Price', 'Jual']))
+          const variantStock = sanitizeNumber(findColumn(vRow, ['STOK AWAL VARIAN', 'STOK VARIAN', 'STOK', 'Stok', 'stok', 'Stock', 'stock', 'QTY', 'qty', 'Quantity', 'Jumlah']))
 
-          // Validation
-          if (!parentName) {
-            result.errors.push(`Baris ${rowNum} (Varian): Nama Produk wajib diisi`)
-            continue
+          // ── Parent resolution (with continuation-row support) ──
+          if (rowParentName) {
+            currentParentName = rowParentName
           }
 
+          // True orphan: no parent on this row AND no parent seen so far.
+          if (!currentParentName) {
+            // Only report a real problem when the row actually holds data.
+            if (variantName || variantSku || variantBarcode || variantPrice > 0) {
+              result.errors.push(`Baris ${rowNum} (Varian): Nama Produk wajib diisi`)
+            }
+            continue
+          }
+          const parentName = currentParentName
+
+          // A row without a variant name is just a parent-only row (or a
+          // repeated parent header row in hand-written files) — skip quietly
+          // unless the whole row is empty.
           if (!variantName) {
-            result.errors.push(`Baris ${rowNum} (Varian): Nama Varian wajib diisi`)
+            // NOTE: variantSku/variantBarcode are `string | null` — String(null)
+            // would be "null" (truthy!) and flag every trailing blank row as an
+            // error. Treat null/undefined as absent.
+            const hasAnyData = [rowParentName, variantSku, variantBarcode, variantPrice, variantStock, variantHpp].some(
+              (v) => v !== null && v !== undefined && (typeof v === 'number' ? v !== 0 : String(v).trim() !== '')
+            )
+            if (hasAnyData && !rowParentName) {
+              result.errors.push(`Baris ${rowNum} (Varian): Nama Varian wajib diisi (Produk: ${parentName})`)
+            }
             continue
           }
 
@@ -671,11 +773,98 @@ export async function POST(request: NextRequest) {
             continue
           }
 
-          // Find parent product
+          // ── Auto-create missing parents (migration template flow) ──
+          // The parent may live in: DB (existing) → main sheet (batchCreatedProducts)
+          // → earlier rows of THIS sheet (autoCreatedParents). Otherwise create it.
           const parentLookup = preloadedData.productCacheByName.get(parentName.toLowerCase())
           let parentId: string | null = parentLookup?.id || null
-          
+
           if (!parentId && batchCreatedProducts.has(parentName.toLowerCase())) {
+            parentId = `batch-${parentName.toLowerCase()}`
+          }
+
+          if (!parentId && !autoCreatedParents.has(parentName.toLowerCase())) {
+            // Read migration-template parent columns (fall back to this row's
+            // variant data when the parent columns are empty).
+            const parentSku = String(findColumn(vRow, ['SKU PRODUK', 'SKU Produk', 'SKU', 'sku']) || '').trim() || null
+            const parentBarcode = String(findColumn(vRow, ['BARCODE PRODUK', 'Barcode Produk', 'BARCODE', 'Barcode', 'barcode']) || '').trim() || null
+            const parentHpp = sanitizeNumber(findColumn(vRow, ['HPP PRODUK (Rp)', 'HPP PRODUK', 'HPP (Rp)', 'HPP', 'Harga Pokok', 'Cost', 'Modal']))
+            const parentPrice = sanitizeNumber(findColumn(vRow, ['HARGA JUAL PRODUK* (Rp)', 'HARGA JUAL PRODUK (Rp)', 'HARGA JUAL PRODUK', 'HARGA JUAL* (Rp)', 'HARGA JUAL (Rp)', 'HARGA JUAL', 'Harga Jual', 'Price']))
+            const parentCategoryRaw = String(findColumn(vRow, ['KATEGORI', 'Kategori', 'kategori', 'Category', 'category', 'Kat']) || '').trim()
+
+            // A parent price of 0 is tolerated ONLY when variants carry prices —
+            // parent is created with the first variant price so it stays sellable.
+            const finalParentPrice = parentPrice > 0 ? parentPrice : variantPrice
+
+            if (parentPrice <= 0) {
+              result.warnings.push(
+                `Baris ${rowNum} (Varian): Harga Jual Produk kosong untuk "${parentName}" — memakai harga varian ${variantName} (Rp${variantPrice.toLocaleString('id-ID')})`
+              )
+            }
+
+            // Category (same placeholder pattern as the main sheet)
+            let categoryId: string | null = null
+            if (parentCategoryRaw) {
+              const catKey = parentCategoryRaw.toLowerCase()
+              if (preloadedData.categoryCache.has(catKey)) {
+                categoryId = preloadedData.categoryCache.get(catKey)!
+              } else if (batchCreatedCategories.has(catKey)) {
+                categoryId = batchCreatedCategories.get(catKey)!
+              } else {
+                batchCreatedCategories.set(catKey, `new-${catKey}`)
+                categoriesToCreate.push({ name: parentCategoryRaw, outletId })
+                categoryId = `new-${catKey}`
+              }
+            }
+
+            // SKU / barcode with the same uniqueness rules as the main sheet
+            let finalParentSku: string
+            if (parentSku) {
+              if (preloadedData.existingProductSkus.has(parentSku) || newlyGeneratedSkus.has(parentSku)) {
+                result.warnings.push(`Baris ${rowNum} (Varian): SKU Produk "${parentSku}" sudah dipakai — SKU otomatis dibuat untuk "${parentName}"`)
+                finalParentSku = generateSKUInMemory(parentName, preloadedData.existingProductSkus, newlyGeneratedSkus)
+              } else {
+                finalParentSku = parentSku
+                newlyGeneratedSkus.add(finalParentSku)
+              }
+            } else {
+              finalParentSku = generateSKUInMemory(parentName, preloadedData.existingProductSkus, newlyGeneratedSkus)
+            }
+
+            let finalParentBarcode: string | null
+            if (parentBarcode) {
+              if (preloadedData.existingProductBarcodes.has(parentBarcode) || newlyGeneratedBarcodes.has(parentBarcode)) {
+                result.warnings.push(`Baris ${rowNum} (Varian): Barcode Produk "${parentBarcode}" sudah dipakai — barcode otomatis dibuat untuk "${parentName}"`)
+                finalParentBarcode = generateBarcodeInMemory(parentName, preloadedData.existingProductBarcodes, newlyGeneratedBarcodes)
+              } else {
+                finalParentBarcode = parentBarcode
+              }
+            } else {
+              finalParentBarcode = generateBarcodeInMemory(parentName, preloadedData.existingProductBarcodes, newlyGeneratedBarcodes)
+            }
+            newlyGeneratedBarcodes.add(finalParentBarcode)
+
+            productsToCreate.push({
+              name: parentName,
+              sku: finalParentSku,
+              barcode: finalParentBarcode,
+              hpp: parentHpp,
+              price: finalParentPrice,
+              stock: 0, // parent stock lives on its variants
+              unit: 'pcs',
+              categoryId,
+              hasVariants: true,
+              outletId,
+              rowNum,
+              image: null,
+            })
+            batchCreatedProducts.set(parentName.toLowerCase(), `pending-${productsToCreate.length}`)
+            autoCreatedParents.set(parentName.toLowerCase(), { rowNum, price: finalParentPrice })
+            result.warnings.push(
+              `Baris ${rowNum} (Varian): Produk induk "${parentName}" tidak ada di sheet utama/DB — dibuat otomatis dari sheet varian`
+            )
+            parentId = `batch-${parentName.toLowerCase()}`
+          } else if (!parentId && autoCreatedParents.has(parentName.toLowerCase())) {
             parentId = `batch-${parentName.toLowerCase()}`
           }
 
@@ -699,6 +888,15 @@ export async function POST(request: NextRequest) {
               continue
             }
           }
+          // In-file duplicate variant check (same parent + same variant name
+          // twice in this sheet → second one would crash createMany later).
+          const inFileSyncKey = `${parentName.toLowerCase()}||${variantName.toLowerCase()}`
+          if (inFileSyncSeen.has(inFileSyncKey)) {
+            result.variantsSkipped++
+            result.warnings.push(`Baris ${rowNum} (Varian): Varian "${variantName}" duplikat untuk produk "${parentName}" di file — dilewati`)
+            continue
+          }
+          inFileSyncSeen.add(inFileSyncKey)
 
           variantsToCreate.push({
             productId: parentId,
@@ -723,7 +921,7 @@ export async function POST(request: NextRequest) {
     const compositionsToCreate: CompositionToCreate[] = []
 
     const compSheetName = workbook.SheetNames.find(
-      (n) => normalizeHeader(n).includes('komposisi')
+      (n) => normalizeHeader(n).includes('komposisi') && !isGuideSheetName(n) && !isMetaSheetName(n)
     )
 
     if (compSheetName) {

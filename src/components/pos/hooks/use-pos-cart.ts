@@ -60,6 +60,9 @@ interface UsePosCartReturn {
   manualDiscountTotal: number
   maxPointsToUse: number
   pointsDiscount: number
+  /** Promo discount from the shared calc engine (FIX: previously not exposed —
+   *  cart.promoDiscount was always undefined so the promo row never rendered). */
+  promoDiscount: number
   ppnAmount: number
   total: number
   belowHppItems: BelowHppItem[]
@@ -189,6 +192,7 @@ export function usePosCart(options: UsePosCartOptions): UsePosCartReturn {
 
   const calcInput: CalcCartItem[] = useMemo(() => cart.map(item => ({
     product: { id: item.product.id, name: item.product.name, price: item.product.price, hpp: item.product.hpp, stock: item.product.stock, sku: item.product.sku, barcode: item.product.barcode },
+    categoryId: item.product.categoryId ?? null,
     variant: item.variant ? { id: item.variant.id, name: item.variant.name, price: item.variant.price, hpp: item.variant.hpp, stock: item.variant.stock, sku: item.variant.sku, barcode: item.variant.barcode } : null,
     qty: item.qty,
     customPrice: item.customPrice,
@@ -307,7 +311,9 @@ export function usePosCart(options: UsePosCartOptions): UsePosCartReturn {
     editingQtyId, editingQtyValue, editingPriceId, editingPriceValue,
     setEditingQtyValue, setEditingPriceValue,
     qtyInputRef, priceInputRef,
-    subtotal, manualDiscountTotal, maxPointsToUse, pointsDiscount, ppnAmount,
+    subtotal, manualDiscountTotal, maxPointsToUse, pointsDiscount,
+    promoDiscount: calcResult.promoDiscount,
+    ppnAmount,
     total,
     belowHppItems, hasBelowHpp, belowHppTotalLoss,
     addToCart, updateQty, updateItemPrice, removeFromCart,

@@ -56,6 +56,16 @@ import { exportErrorsToXlsx, downloadErrorsBlob } from '@/lib/bulk-engine/error-
 import type { BatchResult, BatchStats, ParsedRow } from '@/lib/bulk-engine/types'
 import { BulkWorkerContext, type BulkModalState, type BulkWorkerContextValue } from './bulk-worker-context'
 
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+/**
+ * True for adapters that delegate to /api/migration/import. Covers both the
+ * legacy kind ('migration-products') and the registered one ('product:add').
+ */
+function isMigrationDelegateKind(kind: string): boolean {
+  return kind === 'migration-products' || getClientAdapter(kind)?.delegateEndpoint === '/api/migration/import'
+}
+
 // ── Provider ───────────────────────────────────────────────────────────────
 
 export function BulkWorkerProvider({ children }: { children: React.ReactNode }) {
@@ -418,7 +428,15 @@ export function BulkWorkerProvider({ children }: { children: React.ReactNode }) 
         return
       }
       try {
-        const fileHash = await computeBulkFileHash(file, kind, outletId)
+        // FIX: include the migration mode in the hash. Previously
+        // file+kind+outlet only — re-uploading the SAME file with a DIFFERENT
+        // mode (Produk Saja → Produk+Stok) matched the old job's hash and
+        // silently resumed the old job with the OLD config, ignoring the
+        // user's new choice.
+        const hashKind = isMigrationDelegateKind(kind)
+          ? `${kind}:${String(config.mode || '')}`
+          : kind
+        const fileHash = await computeBulkFileHash(file, hashKind, outletId)
 
         // Duplicate check — resume existing partial/failed job.
         const existing = await getJobByHash(fileHash, outletId)
@@ -440,9 +458,11 @@ export function BulkWorkerProvider({ children }: { children: React.ReactNode }) 
         }
 
         // For file-delegate mode, compute totalBatches via adapter-specific logic.
+        // FIX: 'product:add' also delegates to /api/migration/import (same as
+        // 'migration-products'), so it needs the same product-count logic.
         let totalRows = parsed.rows.length
         let totalBatches: number
-        if (adapter.executionMode === 'file-delegate' && kind === 'migration-products') {
+        if (adapter.executionMode === 'file-delegate' && isMigrationDelegateKind(kind)) {
           const { countMigrationProducts } = await import('@/lib/bulk-engine/adapters/migration-products')
           const counts = await countMigrationProducts(file)
           totalRows = counts.totalProducts

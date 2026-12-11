@@ -137,7 +137,14 @@ function UploadView({
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const isMigration = kind === 'migration-products'
+  // FIX: the "Tambah Excel" dialog opens kind='product:add', which is a
+  // DELEGATE adapter posting to /api/migration/import. It previously checked
+  // only kind==='migration-products' (a kind that is never registered), so the
+  // Mode Migrasi selector never rendered and the job silently ran with the
+  // server default mode='product_only' — stock/inventory sheets in the user's
+  // file were ignored ("yang terposting bukan file saya").
+  const isMigration =
+    kind === 'migration-products' || adapter?.delegateEndpoint === '/api/migration/import'
 
   const handleFile = useCallback(
     async (f: File) => {

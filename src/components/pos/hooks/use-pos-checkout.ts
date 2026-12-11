@@ -107,7 +107,7 @@ interface UsePosCheckoutOptions {
   isOnline: boolean
   selectedCustomer: Customer | null
   availablePaymentMethods: Array<'CASH' | 'QRIS' | 'DEBIT' | 'TRANSFER'>
-  selectedPromo: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null } | null
+  selectedPromo: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null; buyMinQty?: number | null; discountType?: string | null; categoryId?: string | null } | null
   pointsToUse: number
   paymentMethod: 'CASH' | 'QRIS' | 'DEBIT' | 'TRANSFER'
   paidAmount: string
@@ -541,7 +541,7 @@ export function usePosCheckout(options: UsePosCheckoutOptions): UsePosCheckoutRe
         items: cartToPendingItems(cart),
         customerId: selectedCustomer?.id || null,
         customerName: selectedCustomer?.name || null,
-        promo: selectedPromo ? { id: selectedPromo.id, name: selectedPromo.name, type: selectedPromo.type, value: selectedPromo.value, minPurchase: selectedPromo.minPurchase, maxDiscount: selectedPromo.maxDiscount } : null,
+        promo: selectedPromo ? { id: selectedPromo.id, name: selectedPromo.name, type: selectedPromo.type, value: selectedPromo.value, minPurchase: selectedPromo.minPurchase, maxDiscount: selectedPromo.maxDiscount, buyMinQty: selectedPromo.buyMinQty, discountType: selectedPromo.discountType, categoryId: selectedPromo.categoryId } : null,
         pointsToUse,
         note: holdNote.trim(),
         subtotal: calcResult.subtotal,
@@ -572,7 +572,7 @@ export function usePosCheckout(options: UsePosCheckoutOptions): UsePosCheckoutRe
           items: cartToPendingItems(cart),
           customerId: selectedCustomer?.id || null,
           customerName: selectedCustomer?.name || null,
-          promo: selectedPromo ? { id: selectedPromo.id, name: selectedPromo.name, type: selectedPromo.type, value: selectedPromo.value, minPurchase: selectedPromo.minPurchase, maxDiscount: selectedPromo.maxDiscount } : null,
+          promo: selectedPromo ? { id: selectedPromo.id, name: selectedPromo.name, type: selectedPromo.type, value: selectedPromo.value, minPurchase: selectedPromo.minPurchase, maxDiscount: selectedPromo.maxDiscount, buyMinQty: selectedPromo.buyMinQty, discountType: selectedPromo.discountType, categoryId: selectedPromo.categoryId } : null,
           pointsToUse,
           note: '',
           subtotal: calcResult.subtotal,

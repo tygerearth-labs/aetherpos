@@ -92,6 +92,11 @@ export interface CachedPromo {
   value: number
   minPurchase: number | null
   maxDiscount: number | null
+  // ── BUY_X_GET_DISCOUNT fields (optional for backward compat with old cache rows) ──
+  buyMinQty?: number | null
+  discountType?: string | null
+  categoryId?: string | null
+  categoryName?: string | null
   active: boolean
   validUntil: string | null
   cachedAt: number
@@ -251,8 +256,8 @@ export interface PendingTransactionRow {
   items: PendingCartItem[]
   customerId: string | null
   customerName: string | null
-  /** promo snapshot (so resume can re-select it) */
-  promo: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null } | null
+  /** promo snapshot (so resume can re-select it) — includes BUY_X fields */
+  promo: { id: string; name: string; type: string; value: number; minPurchase?: number | null; maxDiscount?: number | null; buyMinQty?: number | null; discountType?: string | null; categoryId?: string | null } | null
   pointsToUse: number
   note: string
   subtotal: number

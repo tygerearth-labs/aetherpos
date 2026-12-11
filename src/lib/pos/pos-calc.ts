@@ -13,6 +13,10 @@
  *   subtotal          = Σ(item.price × qty)            [original price]
  *   manualDiscount    = Σ((origPrice − effPrice) × qty) [per-item customPrice]
  *   promoDiscount     = promo applied to (subtotal − manualDiscount)
+ *                       supported types: PERCENTAGE, NOMINAL, BUY_X_GET_DISCOUNT
+ *                       (BUY_X: qty/count threshold with optional category filter —
+ *                        FIX 2026-12-12: previously only PERCENTAGE/NOMINAL were
+ *                        handled, so "Beli 2 Diskon 20%" silently gave Rp 0 off)
  *   pointsDiscount    = pointsToUse × loyaltyPointValue
  *   taxAmount         = ppnEnabled ? round((subtotal − manualDiscount − promoDiscount − pointsDiscount) × ppnRate / 100) : 0
  *   grandTotal        = subtotal − manualDiscount − promoDiscount − pointsDiscount + taxAmount
@@ -39,6 +43,8 @@ export interface CalcCartItem {
     sku?: string | null
     barcode?: string | null
   }
+  /** Category of the product — required for category-scoped promos (BUY_X_GET_DISCOUNT etc.). */
+  categoryId?: string | null
   variant: {
     id: string
     name: string
@@ -60,10 +66,17 @@ export interface CalcSettings {
 
 export interface CalcPromo {
   id: string | null
-  type: string // 'PERCENTAGE' | 'NOMINAL'
+  type: string // 'PERCENTAGE' | 'NOMINAL' | 'BUY_X_GET_DISCOUNT'
   value: number
   minPurchase?: number | null
   maxDiscount?: number | null
+  // ── BUY_X_GET_DISCOUNT fields ──
+  /** Minimum item qty to qualify (defaults to 2 when type = BUY_X_GET_DISCOUNT). */
+  buyMinQty?: number | null
+  /** How the BUY_X discount is computed: 'PERCENTAGE' (value = %) or 'NOMINAL' (value = Rp). */
+  discountType?: string | null
+  /** Restrict the promo to one category (null = whole cart). */
+  categoryId?: string | null
 }
 
 // ════════════════════════════════════════════════════════════
@@ -204,6 +217,35 @@ export function calcTotals(
         promoDiscount = Math.max(0, rp(promo.value))
         if (promo.maxDiscount && promo.maxDiscount > 0) {
           promoDiscount = Math.min(promoDiscount, promo.maxDiscount)
+        }
+      } else if (promo.type === 'BUY_X_GET_DISCOUNT') {
+        // "Beli N item → diskon P% / Rp" — parity with /api/promos/calculate.
+        // Scope: whole cart, or only items of promo.categoryId when set.
+        const scoped = promo.categoryId
+          ? cart.filter((item) => item.categoryId === promo.categoryId)
+          : cart
+        const applicableItemCount = scoped.reduce((sum, item) => sum + item.qty, 0)
+        const minQty = promo.buyMinQty && promo.buyMinQty > 0 ? promo.buyMinQty : 2
+        if (scoped.length > 0 && applicableItemCount >= minQty) {
+          // Base = effective spend of the SAME scoped items (after per-item
+          // manual/customPrice discount), so a category promo never discounts
+          // items outside its category.
+          const scopedBase = Math.max(0, rp(scoped.reduce((sum, item) => sum + getEffectivePrice(item) * item.qty, 0)))
+          if (promo.discountType === 'NOMINAL') {
+            promoDiscount = Math.max(0, rp(promo.value))
+            if (promo.maxDiscount && promo.maxDiscount > 0) {
+              promoDiscount = Math.min(promoDiscount, promo.maxDiscount)
+            }
+            promoDiscount = Math.min(promoDiscount, scopedBase)
+          } else {
+            // default (and 'PERCENTAGE'): value is a percentage
+            const pct = Math.min(100, Math.max(0, promo.value))
+            promoDiscount = rp((scopedBase * pct) / 100)
+            if (promo.maxDiscount && promo.maxDiscount > 0) {
+              promoDiscount = Math.min(promoDiscount, promo.maxDiscount)
+            }
+            promoDiscount = Math.min(promoDiscount, scopedBase)
+          }
         }
       }
       promoDiscount = Math.min(promoDiscount, baseForPromo)

@@ -3613,8 +3613,33 @@ export default function ProductsPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => {
-                      window.open('/api/products/bulk-upload/template', '_blank')
+                    onClick={async () => {
+                      // FIX: download via fetch→blob so no blank tab opens and
+                      // the user's Downloads folder keeps one predictable file.
+                      // window.open(..., '_blank') on an attachment endpoint left
+                      // an empty browser tab and made it easy to mistake the
+                      // freshly-downloaded BLANK template for the filled one.
+                      try {
+                        const res = await fetch('/api/products/bulk-upload/template', { credentials: 'same-origin' })
+                        if (!res.ok) throw new Error(`Gagal mengunduh template (${res.status})`)
+                        const blob = await res.blob()
+                        const cd = res.headers.get('Content-Disposition') || ''
+                        const match = cd.match(/filename\*?=(?:UTF-8'')?["']?([^";\n]+)["']?/i)
+                        const fileName = match ? decodeURIComponent(match[1]) : 'template-bulk-upload-produk.xlsx'
+                        const objUrl = URL.createObjectURL(blob)
+                        const a = document.createElement('a')
+                        a.href = objUrl
+                        a.download = fileName
+                        document.body.appendChild(a)
+                        a.click()
+                        document.body.removeChild(a)
+                        setTimeout(() => URL.revokeObjectURL(objUrl), 1500)
+                        toast.success('Template berhasil diunduh')
+                      } catch (err) {
+                        toast.error('Gagal mengunduh template', {
+                          description: err instanceof Error ? err.message : String(err),
+                        })
+                      }
                     }}
                     className="w-full bg-white/[0.04] border-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.04] h-9 text-xs"
                   >
