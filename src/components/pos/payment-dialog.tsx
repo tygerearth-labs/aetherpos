@@ -26,6 +26,7 @@ import {
   User,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getQuickCashOptions, formatNominalShort } from '@/lib/pos/quick-cash'
 
 // ==================== TYPES ====================
 
@@ -383,31 +384,41 @@ export function PaymentDialog({
                       </motion.div>
                     )}
 
-                    {/* Quick nominals */}
+                    {/* Quick nominals — smart options, all payable (>= total);
+                        the exact total is highlighted as "Uang Pas". */}
                     <div className="space-y-2">
                       <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Nominal Cepat</p>
                       <div className="grid grid-cols-3 gap-2">
-                        {quickNominals.map((nom) => (
-                          <button
-                            key={nom}
-                            onClick={() => onPaidAmountChange(String(nom))}
-                            className={cn(
-                              'py-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95',
-                              Number(paidAmount) === nom
-                                ? 'theme-bg-subtle theme-text theme-border-medium shadow-sm'
-                                : 'bg-white/[0.04] border-white/[0.06] text-slate-300 hover:border-white/[0.1] active:bg-white/[0.04]'
-                            )}
-                          >
-                            {nom >= 1000 ? `${nom / 1000}K` : nom}
-                          </button>
-                        ))}
+                        {Array.from(new Set([...getQuickCashOptions(total), ...(quickNominals ?? [])]))
+                          .filter((nom) => nom >= total)
+                          .sort((a, b) => a - b)
+                          .slice(0, 6)
+                          .map((nom) => {
+                            const isExact = nom === total
+                            return (
+                              <button
+                                key={nom}
+                                onClick={() => onPaidAmountChange(String(nom))}
+                                className={cn(
+                                  'py-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95',
+                                  isExact
+                                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-300 hover:bg-amber-500/20'
+                                    : Number(paidAmount) === nom
+                                      ? 'theme-bg-subtle theme-text theme-border-medium shadow-sm'
+                                      : 'bg-white/[0.04] border-white/[0.06] text-slate-300 hover:border-white/[0.1] active:bg-white/[0.04]'
+                                )}
+                              >
+                                {isExact ? 'Uang Pas' : formatNominalShort(nom)}
+                              </button>
+                            )
+                          })}
                       </div>
                       {total > 0 && (
                         <button
-                          onClick={() => onPaidAmountChange(String(Math.ceil(total / 1000) * 1000))}
+                          onClick={() => onPaidAmountChange(String(total))}
                           className="w-full py-2.5 rounded-xl text-xs font-bold border bg-amber-500/5 border-amber-500/20 text-amber-400 hover:bg-amber-500/10 transition-all active:scale-[0.98]"
                         >
-                          Uang Pas · {formatCurrency(Math.ceil(total / 1000) * 1000)}
+                          Uang Pas · {formatCurrency(total)}
                         </button>
                       )}
                     </div>

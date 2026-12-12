@@ -24,7 +24,7 @@
  * @boundary COCKPIT only — no engine imports
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
 import { formatCurrency } from '@/lib/format'
@@ -67,7 +67,9 @@ import { usePosProducts } from '@/components/pos/hooks/use-pos-products'
 import { usePosCustomers } from '@/components/pos/hooks/use-pos-customers'
 import { usePosCart } from '@/components/pos/hooks/use-pos-cart'
 import { usePosCheckout } from '@/components/pos/hooks/use-pos-checkout'
-import type { CalcPromo } from '@/lib/pos/pos-calc'
+import { pickBestPromo } from '@/lib/pos/pos-calc'
+import { getQuickCashOptions, formatNominalShort } from '@/lib/pos/quick-cash'
+import type { CalcPromo, CalcCartItem, PromoCandidate } from '@/lib/pos/pos-calc'
 
 /** Promo selected in the POS cart — carries BUY_X fields needed by the calc engine. */
 interface SelectedPromoState {
@@ -92,6 +94,38 @@ export default function PosPage() {
 
   // ── Shared state (owned by orchestrator) ──
   const [selectedPromo, setSelectedPromo] = useState<SelectedPromoState | null>(null)
+
+  // ── AUTO-PILOT PROMO ("selalu otomatis pilih diskon yang aktif") ──
+  // promoManualRef: the cashier took control of the promo dropdown for THIS
+  // sale (picked another promo or "Tanpa Promo") — auto-pilot must not fight
+  // their choice. Re-armed automatically when the cart clears (new sale).
+  // promoIsAuto: drives the "Otomatis" badge in the cart promo info box.
+  const promoManualRef = useRef(false)
+  const [promoIsAuto, setPromoIsAuto] = useState(false)
+
+  // Dropdown change = deliberate cashier choice → stop auto-piloting until
+  // the next sale (including choosing "Tanpa Promo").
+  const handleSelectPromo = useCallback((p: SelectedPromoState | null) => {
+    promoManualRef.current = true
+    setPromoIsAuto(false)
+    setSelectedPromo(p)
+  }, [])
+
+  // Path used by the checkout hook only (hold-clear / resume pending):
+  // a restored promo is an earlier deliberate choice → keep manual mode;
+  // null (hold cleared, cart emptied) → re-arm auto-pilot for the next items.
+  const handleSetSelectedPromoExternal = useCallback((p: unknown) => {
+    const promo = p as SelectedPromoState | null
+    if (promo && promo.id) {
+      promoManualRef.current = true
+      setPromoIsAuto(false)
+    } else {
+      promoManualRef.current = false
+      setPromoIsAuto(false)
+    }
+    setSelectedPromo(promo)
+  }, [])
+
   const [pointsToUse, setPointsToUse] = useState(0)
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'QRIS' | 'DEBIT' | 'TRANSFER'>('CASH')
   const [paidAmount, setPaidAmount] = useState('')
@@ -172,16 +206,19 @@ export default function PosPage() {
     onClearCart: () => cart.clearCart(),
     onSetPointsToUse: setPointsToUse,
     onSetSelectedCustomer: customers.setSelectedCustomer,
-    onSetSelectedPromo: (p) => setSelectedPromo(p as typeof selectedPromo),
+    onSetSelectedPromo: handleSetSelectedPromoExternal,
     onSetPromoDiscount: () => {},
     onRestoreCart: cart.restoreCart,
   })
 
-  // Reset points/promo when cart clears
+  // Reset points/promo when cart clears — also re-arms promo auto-pilot so
+  // every NEW sale gets the best active promo applied automatically.
   useEffect(() => {
     if (cart.cart.length === 0) {
       setPointsToUse(0)
       setSelectedPromo(null)
+      promoManualRef.current = false
+      setPromoIsAuto(false)
     }
   }, [cart.cart.length])
 
@@ -190,6 +227,47 @@ export default function PosPage() {
     const iv = setInterval(() => setNow(new Date()), 30_000)
     return () => clearInterval(iv)
   }, [])
+
+  // ── AUTO-PILOT: always auto-select the best ACTIVE promo for the current cart ──
+  // Runs on every cart / promos change. Eligibility and the discount amount of
+  // each active promo are evaluated by the shared calc engine (min-purchase,
+  // BUY_X qty threshold, category scope and maxDiscount caps all honoured), so
+  // the auto-picked promo always produces exactly the discount shown in the
+  // cart. A promo that yields Rp 0 off (conditions unmet) is never applied.
+  // Skipped entirely once the cashier takes manual control for this sale.
+  const autoCalcCart = useMemo<CalcCartItem[]>(() => cart.cart.map(item => ({
+    product: { id: item.product.id, name: item.product.name, price: item.product.price, hpp: item.product.hpp, stock: item.product.stock, sku: item.product.sku, barcode: item.product.barcode },
+    categoryId: item.product.categoryId ?? null,
+    variant: item.variant ? { id: item.variant.id, name: item.variant.name, price: item.variant.price, hpp: item.variant.hpp, stock: item.variant.stock, sku: item.variant.sku, barcode: item.variant.barcode } : null,
+    qty: item.qty,
+    customPrice: item.customPrice,
+  })), [cart.cart])
+
+  const autoCalcSettings = useMemo(() => ({
+    ppnEnabled: settings.settings.ppnEnabled,
+    ppnRate: settings.settings.ppnRate,
+    loyaltyPointValue: settings.settings.loyaltyPointValue,
+  }), [settings.settings])
+
+  useEffect(() => {
+    if (cart.cart.length === 0) return          // clear handled by the reset effect above
+    if (promoManualRef.current) return          // cashier override wins for this sale
+    const best = pickBestPromo(settings.availablePromos as PromoCandidate[], autoCalcCart, autoCalcSettings)
+    const bestId = best?.id ?? null
+    if ((selectedPromo?.id ?? null) === bestId) return
+    if (best) {
+      setSelectedPromo({
+        id: best.id, name: best.name, type: best.type, value: best.value,
+        minPurchase: best.minPurchase ?? null, maxDiscount: best.maxDiscount ?? null,
+        buyMinQty: best.buyMinQty ?? null, discountType: best.discountType ?? null,
+        categoryId: best.categoryId ?? null,
+      })
+      setPromoIsAuto(true)
+    } else {
+      setSelectedPromo(null)
+      setPromoIsAuto(false)
+    }
+  }, [autoCalcCart, autoCalcSettings, settings.availablePromos, selectedPromo])
 
   // ── Fetch today's transactions summary (count + total) ──
   // Refreshes on mount and on online reconnect ONLY.
@@ -378,7 +456,8 @@ export default function PosPage() {
             customers={customers}
             settings={settings}
             selectedPromo={selectedPromo}
-            onSelectPromo={setSelectedPromo}
+            onSelectPromo={handleSelectPromo}
+            promoIsAuto={promoIsAuto}
             pointsToUse={pointsToUse}
             onPointsChange={(v) => setPointsToUse(Math.min(Number(v) || 0, cart.maxPointsToUse))}
             checkout={checkout}
@@ -428,7 +507,8 @@ export default function PosPage() {
               customers={customers}
               settings={settings}
               selectedPromo={selectedPromo}
-              onSelectPromo={setSelectedPromo}
+              onSelectPromo={handleSelectPromo}
+              promoIsAuto={promoIsAuto}
               pointsToUse={pointsToUse}
               onPointsChange={(v) => setPointsToUse(Math.min(Number(v) || 0, cart.maxPointsToUse))}
               checkout={checkout}
@@ -1045,12 +1125,14 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
 
 // ==================== CART PANEL (25% full-height, 5 sections incl. cart header) ====================
 
-function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, pointsToUse, onPointsChange, checkout, onCheckout, isMobile, onCloseMobile }: {
+function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, promoIsAuto, pointsToUse, onPointsChange, checkout, onCheckout, isMobile, onCloseMobile }: {
   cart: ReturnType<typeof usePosCart>
   customers: ReturnType<typeof usePosCustomers>
   settings: ReturnType<typeof usePosSettings>
   selectedPromo: SelectedPromoState | null
   onSelectPromo: (p: SelectedPromoState | null) => void
+  /** True when the promo was auto-applied by the POS auto-pilot (drives the badge). */
+  promoIsAuto: boolean
   pointsToUse: number
   onPointsChange: (v: string) => void
   checkout: ReturnType<typeof usePosCheckout>
@@ -1232,7 +1314,12 @@ function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, po
             <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-emerald-500/[0.06] border border-emerald-500/15">
               <Tag className="h-3 w-3 text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.5} />
               <div className="min-w-0 text-[10px] leading-relaxed">
-                <p className="text-emerald-300 font-medium truncate">{selectedPromo.name}</p>
+                <div className="flex items-center gap-1 min-w-0">
+                  <p className="text-emerald-300 font-medium truncate">{selectedPromo.name}</p>
+                  {promoIsAuto && (
+                    <span className="shrink-0 text-[8px] font-bold uppercase tracking-wide px-1 py-px rounded bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30">Otomatis</span>
+                  )}
+                </div>
                 {cart.promoDiscount > 0 ? (
                   <p className="text-emerald-400/90">
                     Potongan aktif: <span className="font-semibold tabular-nums">-{formatCurrency(cart.promoDiscount)}</span>
@@ -1836,18 +1923,34 @@ function PaymentDialogBody({ total, paymentMethod, paidAmount, availableMethods,
               cashInsufficient && Number(paidAmount) > 0 && 'border-amber-500/40 focus-visible:border-amber-500/60'
             )}
           />
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            {[total, 50000, 100000, 150000].filter((v, i, a) => a.indexOf(v) === i).map((amt) => (
-              <Button
-                key={amt}
-                variant="outline"
-                size="sm"
-                className="text-xs bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.06] text-slate-300 rounded-md h-9 sm:h-8"
-                onClick={() => onSetPaidAmount(String(amt))}
-              >
-                {amt >= 1000 && amt % 1000 === 0 ? `${amt / 1000}K` : formatCurrency(amt)}
-              </Button>
-            ))}
+          {/* Quick cash — smart options: all payable (>= total),
+              first button is the amber "Uang Pas" (exact amount).
+              FIX: the old row was hardcoded [total, 50000, 100000, 150000],
+              so for a Rp450.000 bill the cashier only saw amounts BELOW the
+              total (always "Kurang…") and had no exact-amount shortcut. */}
+          <div className="space-y-1.5">
+            <p className="text-[10px] text-slate-500 uppercase tracking-wide">Nominal Cepat</p>
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+              {getQuickCashOptions(total).map((amt) => {
+                const isExact = amt === total
+                return (
+                  <Button
+                    key={amt}
+                    variant="outline"
+                    size="sm"
+                    className={cn(
+                      'text-xs rounded-md h-9 sm:h-8 border transition-all active:scale-95',
+                      isExact
+                        ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold'
+                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.06] text-slate-300'
+                    )}
+                    onClick={() => onSetPaidAmount(String(amt))}
+                  >
+                    {isExact ? 'Uang Pas' : formatNominalShort(amt)}
+                  </Button>
+                )
+              })}
+            </div>
           </div>
           {Number(paidAmount) > 0 && (
             <div className={cn(

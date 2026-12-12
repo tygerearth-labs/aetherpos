@@ -158,6 +158,73 @@ export function getCartKey(productId: string, variantId: string | null): string 
 }
 
 // ════════════════════════════════════════════════════════════
+// Auto-select best promo (POS auto-pilot)
+// ════════════════════════════════════════════════════════════
+
+/**
+ * Minimal promo shape the auto-picker needs (superset-safe: extra fields on
+ * PromoInfo are ignored). `active` / `validUntil` are checked defensively —
+ * the API already filters active=true, but the offline posDB cache does not
+ * re-filter, so a cached inactive promo must never be auto-applied.
+ */
+export interface PromoCandidate {
+  id: string
+  name: string
+  type: string
+  value: number
+  active: boolean
+  minPurchase?: number | null
+  maxDiscount?: number | null
+  buyMinQty?: number | null
+  discountType?: string | null
+  categoryId?: string | null
+  validUntil?: string | null
+}
+
+/**
+ * Pick the ACTIVE promo that gives the largest real discount for the current
+ * cart ("selalu otomatis pilih diskon yang aktif").
+ *
+ * Eligibility is evaluated by running the SAME calcTotals engine the POS uses
+ * — so min-purchase thresholds, BUY_X qty rules, category scoping and
+ * maxDiscount caps are honoured identically (zero logic duplication). A promo
+ * that yields Rp 0 off (conditions unmet) is never auto-selected.
+ *
+ * @returns the best promo, or null when no active promo gives a discount.
+ */
+export function pickBestPromo(
+  promos: PromoCandidate[],
+  cart: CalcCartItem[],
+  settings: CalcSettings,
+  now: Date = new Date(),
+): PromoCandidate | null {
+  let best: PromoCandidate | null = null
+  let bestDiscount = 0
+  for (const p of promos) {
+    if (!p.active) continue
+    // Defensive expiry check (validUntil is not yet in the schema, but the
+    // field exists on cached rows — if it ever appears, expired = ineligible).
+    if (p.validUntil && new Date(p.validUntil).getTime() < now.getTime()) continue
+    const result = calcTotals(cart, settings, null, 0, {
+      id: p.id,
+      type: p.type,
+      value: p.value,
+      minPurchase: p.minPurchase ?? null,
+      maxDiscount: p.maxDiscount ?? null,
+      buyMinQty: p.buyMinQty ?? null,
+      discountType: p.discountType ?? null,
+      categoryId: p.categoryId ?? null,
+    })
+    // Strictly greater → first (newest) promo wins ties deterministically.
+    if (result.promoDiscount > bestDiscount) {
+      bestDiscount = result.promoDiscount
+      best = p
+    }
+  }
+  return best
+}
+
+// ════════════════════════════════════════════════════════════
 // Main calculation
 // ════════════════════════════════════════════════════════════
 

@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { getQuickCashOptions, formatNominalShort } from '@/lib/pos/quick-cash'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -375,40 +376,48 @@ export function PaymentPanel({
               </motion.div>
             )}
 
-            {/* Quick Nominals */}
+            {/* Quick Nominals — smart options, all payable (>= total);
+                the exact total is highlighted as "Uang Pas". */}
             <div className="space-y-2">
               <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
                 Nominal Cepat
               </p>
               <div className={cn('grid gap-2', isMobile ? 'grid-cols-3' : 'grid-cols-3')}>
-                {quickNominals.map((nom) => (
-                  <button
-                    key={nom}
-                    type="button"
-                    onClick={() => onQuickNominal(nom)}
-                    className={cn(
-                      'py-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95',
-                      paidNum === nom
-                        ? 'theme-bg-subtle theme-text theme-border-medium shadow-sm'
-                        : 'bg-white/[0.04] border-white/[0.06] text-slate-300 hover:border-white/[0.1] active:bg-white/[0.04]'
-                    )}
-                  >
-                    {nom >= 1000 ? `${nom / 1000}K` : nom}
-                  </button>
-                ))}
-                {/* "Uang Pas" (Exact Amount) button */}
-                {total > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onQuickNominal(Math.ceil(total / 1000) * 1000)
-                    }
-                    className="py-2.5 rounded-xl text-xs font-bold border bg-amber-500/5 border-amber-500/20 text-amber-400 hover:bg-amber-500/10 transition-all active:scale-95"
-                  >
-                    Uang Pas
-                  </button>
-                )}
+                {Array.from(new Set([...getQuickCashOptions(total), ...(quickNominals ?? [])]))
+                  .filter((nom) => nom >= total)
+                  .sort((a, b) => a - b)
+                  .slice(0, 6)
+                  .map((nom) => {
+                    const isExact = nom === total
+                    return (
+                      <button
+                        key={nom}
+                        type="button"
+                        onClick={() => onQuickNominal(nom)}
+                        className={cn(
+                          'py-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95',
+                          isExact
+                            ? 'bg-amber-500/10 border-amber-500/40 text-amber-300 hover:bg-amber-500/20'
+                            : paidNum === nom
+                              ? 'theme-bg-subtle theme-text theme-border-medium shadow-sm'
+                              : 'bg-white/[0.04] border-white/[0.06] text-slate-300 hover:border-white/[0.1] active:bg-white/[0.04]'
+                        )}
+                      >
+                        {isExact ? 'Uang Pas' : formatNominalShort(nom)}
+                      </button>
+                    )
+                  })}
               </div>
+              {/* Full-width exact-amount shortcut (always the true total) */}
+              {total > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onQuickNominal(total)}
+                  className="w-full py-2.5 rounded-xl text-xs font-bold border bg-amber-500/5 border-amber-500/20 text-amber-400 hover:bg-amber-500/10 transition-all active:scale-[0.98]"
+                >
+                  Uang Pas · {formatCurrency(total)}
+                </button>
+              )}
             </div>
           </motion.div>
         )}
