@@ -40,7 +40,7 @@ const COLUMNS: ColumnSpec[] = [
 export const customerEditClient: BulkClientAdapter = {
   kind: 'customer:edit',
   label: 'Edit Pelanggan (Excel)',
-  description: 'Update pelanggan existing secara massal dari Excel. Lookup by ID atau WhatsApp. Customer soft-deleted di-skip.',
+  description: 'Perbarui banyak pelanggan sekaligus dari Excel. Pencarian berdasarkan ID atau WhatsApp. Pelanggan yang sudah dihapus dilewati.',
   icon: 'UserCog',
   batchSize: 50,
   concurrency: 1,

@@ -70,7 +70,7 @@ export function BulkQueueDrawer() {
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-stellar-border">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-white">Antrian Bulk Job</h2>
+                <h2 className="text-sm font-semibold text-white">Antrian Proses Excel</h2>
                 <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[10px] text-slate-400">{jobs.length}</span>
               </div>
               <button onClick={closeQueueDrawer} className="text-slate-500 hover:text-white p-1" aria-label="Tutup">
@@ -83,7 +83,7 @@ export function BulkQueueDrawer() {
               {jobs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Clock className="h-8 w-8 text-slate-700 mb-2" />
-                  <p className="text-[11px] text-slate-500">Belum ada bulk job.</p>
+                  <p className="text-[11px] text-slate-500">Belum ada proses Excel.</p>
                   <p className="text-[10px] text-slate-600">Mulai import dari halaman produk, pelanggan, dst.</p>
                 </div>
               ) : (

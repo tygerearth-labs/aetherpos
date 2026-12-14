@@ -114,7 +114,6 @@ export function BulkWorkerProvider({ children }: { children: React.ReactNode }) 
   )
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDbReady(isBulkDBAvailable())
   }, [])
 
@@ -493,7 +492,7 @@ export function BulkWorkerProvider({ children }: { children: React.ReactNode }) 
         toast.info(`${adapter.label} dimulai (${totalRows} baris, ${totalBatches} batch)`)
       } catch (err) {
         console.error('[BulkWorker] startJob error:', err)
-        toast.error(err instanceof Error ? err.message : 'Gagal memulai bulk job')
+        toast.error(err instanceof Error ? err.message : 'Gagal memulai proses Excel')
       }
     },
     [outletId, userId],

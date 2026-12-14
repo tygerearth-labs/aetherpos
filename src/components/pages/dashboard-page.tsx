@@ -21,7 +21,7 @@ import { PartialMigrationCard } from '@/components/migration/partial-migration-c
 
 // MIG-PARTIAL: localStorage flag for dismissing the State 2 partial card.
 // Deliberately NOT `migrationCompleted` — dismissing only hides the dashboard
-// card; the Migration Wizard stays permanently reachable from Products → Import & Migration.
+// card; the Migration Wizard stays permanently reachable from Products → Import Excel (Wizard).
 const PARTIAL_MIGRATION_DISMISSED_KEY = 'partialMigrationCardDismissed'
 
 // ── Animation variants ──
@@ -96,7 +96,7 @@ export default function DashboardPage() {
   // (productCount > 0) it may still have remaining data in an old POS. Show a
   // compact partial-migration card (lower emphasis than State 1). Dismiss is
   // local-only via `partialMigrationCardDismissed`; the wizard stays
-  // permanently accessible from Products → Import & Migration.
+  // permanently accessible from Products → Import Excel (Wizard).
   const [partialMigrationDismissed, setPartialMigrationDismissed] = useState(false)
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -169,7 +169,7 @@ export default function DashboardPage() {
       {/* MIG-PARTIAL — State 2: Partial Migration Card (productCount > 0).
           Opens the exact same Migration Wizard with entryMode=PARTIAL.
           Dismiss only hides this card; the wizard stays reachable from
-          Products → Import & Migration. */}
+          Products → Import Excel (Wizard). */}
       <AnimatePresence>
         {showPartialMigrationCard && (
           <PartialMigrationCard onDismiss={dismissPartialMigrationCard} />

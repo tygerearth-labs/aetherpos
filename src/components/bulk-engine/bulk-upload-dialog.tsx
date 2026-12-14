@@ -452,7 +452,7 @@ function UploadView({
       <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-white/[0.06] bg-white/[0.01]">
         <span className="text-[10px] text-slate-600 hidden sm:inline-flex items-center gap-1.5">
           <Layers className="h-3 w-3" />
-          Batch 50 · Concurrency 1 · Atomic per batch
+          Diproses bertahap di latar belakang · aman dilanjutkan jika terputus
         </span>
         <div className="flex items-center gap-2 ml-auto">
           <button

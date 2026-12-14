@@ -80,7 +80,7 @@ const COLUMNS: ColumnSpec[] = [
 export const productUpdateClient: BulkClientAdapter = {
   kind: 'product:edit',
   label: 'Edit Produk (Excel)',
-  description: 'Update harga, stok, kategori, dan field produk lainnya. Lookup by ID → SKU → Barcode → Nama.',
+  description: 'Perbarui harga, stok, kategori, dan data produk lainnya dari Excel. Pencarian berdasarkan ID → SKU → Barcode → Nama.',
   icon: 'PackageEdit',
   batchSize: 50,
   concurrency: 1,

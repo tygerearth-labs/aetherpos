@@ -149,7 +149,7 @@ function mapPurchaseDelegateResponse(data: Record<string, unknown>): BatchResult
 export const purchaseImportClient: BulkClientAdapter = {
   kind: 'purchase:add',
   label: 'Tambah Pembelian (Excel)',
-  description: 'Import Purchase Order baru dari Excel. Group by No PO. Reuses /api/purchases (FEFO + HPP + audit).',
+  description: 'Buat banyak PO baru sekaligus dari Excel. Item dengan No. PO yang sama digabung jadi satu PO — stok & HPP otomatis dihitung.',
   icon: 'ShoppingCart',
   batchSize: 50,
   concurrency: 1,

@@ -26,10 +26,10 @@ export function BulkEngineTrigger({ kind, label, className, variant = 'default' 
         type="button"
         onClick={() => openDialog(kind)}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors ${className || ''}`}
-        title="Import/Update via Excel (Aether Bulk Engine)"
+        title="Import/Update via Excel"
       >
         <FileSpreadsheet className="h-3.5 w-3.5" />
-        {label || 'Excel (Engine)'}
+        {label || 'Excel'}
       </button>
     )
   }
@@ -40,10 +40,10 @@ export function BulkEngineTrigger({ kind, label, className, variant = 'default' 
         type="button"
         onClick={() => openDialog(kind)}
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors ${className || ''}`}
-        title="Import/Update via Excel (Aether Bulk Engine)"
+        title="Import/Update via Excel"
       >
         <FileSpreadsheet className="h-3.5 w-3.5" />
-        {label || 'Excel (Engine)'}
+        {label || 'Excel'}
       </button>
     )
   }
@@ -53,10 +53,10 @@ export function BulkEngineTrigger({ kind, label, className, variant = 'default' 
       type="button"
       onClick={() => openDialog(kind)}
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors ${className || ''}`}
-      title="Import/Update via Excel (Aether Bulk Engine)"
+      title="Import/Update via Excel"
     >
       <FileSpreadsheet className="h-3.5 w-3.5" />
-      {label || 'Import Excel (Engine)'}
+      {label || 'Import Excel'}
     </button>
   )
 }

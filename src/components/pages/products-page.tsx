@@ -127,6 +127,7 @@ import { MobileStickyActionBar } from '@/components/mobile/mobile-sticky-action-
 import { useMobileUiStore } from '@/hooks/use-mobile-ui-store'
 
 import ProductFormDialog from './product-form-dialog'
+import { PurchaseOnboardingBanner } from '@/components/purchase/purchase-onboarding-banner'
 import dynamic from 'next/dynamic'
 
 const BarcodeDisplay = dynamic(() => import('@/components/shared/barcode-display'), { ssr: false })
@@ -224,6 +225,10 @@ interface MovementResponse {
 }
 
 type MovementFilterTab = 'all' | 'restock' | 'sale' | 'void' | 'adjustment' | 'transfer'
+
+// PURCHASE-ONBOARDING: localStorage flag for dismissing the Pembelian &
+// Inventori onboarding banner on the Produk page (OWNER-only, see below).
+const PURCHASE_ONBOARDING_DISMISSED_KEY = 'purchaseOnboardingBannerDismissed'
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'newest', label: 'Terbaru' },
@@ -495,6 +500,48 @@ export default function ProductsPage() {
   // card is dismissed. Opens with entryMode=PARTIAL so the wizard shows the
   // "Migrasi Data Lanjutan" header + duplicate-preview helper copy.
   const { openWizard: openMigrationWizard } = useMigrationProcessor()
+
+  // PURCHASE-ONBOARDING: banner for outlets that have never used the
+  // Pembelian & Inventori page (0 purchase orders AND 0 inventory items).
+  // Detected via ONE lightweight /api/purchases/summary aggregate call.
+  // Fail-safe: fetch error → 'used' so the banner never nags over a broken
+  // state. Dismiss is local-only (same pattern as MIG-PARTIAL).
+  const [purchaseUsage, setPurchaseUsage] = useState<'checking' | 'unused' | 'used'>('checking')
+  const [purchaseBannerDismissed, setPurchaseBannerDismissed] = useState(false)
+  useEffect(() => {
+    setPurchaseBannerDismissed(
+      typeof window !== 'undefined' &&
+        window.localStorage.getItem(PURCHASE_ONBOARDING_DISMISSED_KEY) === '1',
+    )
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch('/api/purchases/summary')
+        if (!res.ok) throw new Error('summary unavailable')
+        const data = await res.json()
+        if (cancelled) return
+        const neverUsed =
+          (Number(data?.totalPurchaseCount) || 0) === 0 &&
+          (Number(data?.totalInventoryItems) || 0) === 0
+        setPurchaseUsage(neverUsed ? 'unused' : 'used')
+      } catch {
+        if (!cancelled) setPurchaseUsage('used')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const dismissPurchaseBanner = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(PURCHASE_ONBOARDING_DISMISSED_KEY, '1')
+    }
+    setPurchaseBannerDismissed(true)
+  }, [])
+  // OWNER-only: same precedent as the dashboard Migration Banner, and avoids
+  // promoting a page a permission-restricted crew member cannot open.
+  const showPurchaseBanner =
+    isOwner && purchaseUsage === 'unused' && !purchaseBannerDismissed
 
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -1654,7 +1701,7 @@ export default function ProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-white tracking-tight">Produk</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Kelola inventori produk kamu</p>
+          <p className="text-sm text-slate-500 mt-0.5">Kelola produk, harga, dan stok jualan kamu</p>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 sm:overflow-visible sm:mx-0 sm:px-0 sm:flex-wrap">
           {isPro && isOwner && (
@@ -1683,7 +1730,7 @@ export default function ProductsPage() {
               <Printer className="mr-1.5 h-3.5 w-3.5" />
               Cetak Barcode
             </Button>
-          {/* Excel Actions Dropdown — Export + Bulk Engine V2 items */}
+          {/* Excel Actions Dropdown — Export + Import Wizard + Edit Excel */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -1699,16 +1746,19 @@ export default function ProductsPage() {
               <div className="px-2.5 py-1.5 mb-0.5">
                 <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Aksi Excel</p>
               </div>
-              {/* MIG-PARTIAL: permanent Migration Wizard entry — Import & Migration.
-                  Always reachable here even after the dashboard partial card is dismissed. */}
+              {/* MIG-PARTIAL: permanent Migration Wizard entry — Import Excel.
+                  Always reachable here even after the dashboard partial card is dismissed.
+                  Single import entry point: the wizard delegates to the same
+                  /api/migration/import endpoint, so no duplicate "Tambah Excel"
+                  button is needed (previously confused users). */}
               <DropdownMenuItem
                 onClick={() => openMigrationWizard('PARTIAL')}
                 className="flex items-center gap-3 px-2.5 py-2.5 text-xs text-slate-300 hover:bg-white/[0.05] hover:text-white rounded-lg cursor-pointer focus:bg-white/[0.05] focus:text-white group"
               >
                 <FolderInput className="h-4 w-4 text-slate-500 group-hover:text-sky-400 transition-colors" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium">Import &amp; Migration</p>
-                  <p className="text-[10px] text-slate-500 group-hover:text-slate-400 transition-colors">Migrasi bertahap dari POS lama (Wizard)</p>
+                  <p className="font-medium">Import Excel</p>
+                  <p className="text-[10px] text-slate-500 group-hover:text-slate-400 transition-colors">Tambah banyak produk sekaligus — panduan langkah demi langkah</p>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
@@ -1725,24 +1775,13 @@ export default function ProductsPage() {
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
               <DropdownMenuItem
-                onClick={() => openBulkDialog('product:add')}
-                className="flex items-center gap-3 px-2.5 py-2.5 text-xs text-slate-300 hover:bg-white/[0.05] hover:text-white rounded-lg cursor-pointer focus:bg-white/[0.05] focus:text-white group"
-              >
-                <Upload className="h-4 w-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium">Tambah Excel</p>
-                  <p className="text-[10px] text-slate-500 group-hover:text-slate-400 transition-colors">Bulk Engine V2 — tambah produk massal</p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
-              <DropdownMenuItem
                 onClick={() => openBulkDialog('product:edit')}
                 className="flex items-center gap-3 px-2.5 py-2.5 text-xs text-slate-300 hover:bg-white/[0.05] hover:text-white rounded-lg cursor-pointer focus:bg-white/[0.05] focus:text-white group"
               >
                 <FilePenLine className="h-4 w-4 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium">Edit Excel</p>
-                  <p className="text-[10px] text-slate-500 group-hover:text-slate-400 transition-colors">Bulk Engine V2 — update produk yang sudah ada</p>
+                  <p className="text-[10px] text-slate-500 group-hover:text-slate-400 transition-colors">Perbarui produk yang sudah ada via Excel</p>
                 </div>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -1753,6 +1792,13 @@ export default function ProductsPage() {
           </Button>
         </div>
       </div>
+
+      {/* PURCHASE-ONBOARDING: banner for outlets that never used Pembelian &
+          Inventori. Explains the HPP + accurate-record benefits in user
+          language and routes the owner to the page. Owner can dismiss it. */}
+      {showPurchaseBanner && (
+        <PurchaseOnboardingBanner onDismiss={dismissPurchaseBanner} />
+      )}
 
       {/* Stats Cards */}
       {!loading && stats.total > 0 && (
@@ -1885,7 +1931,7 @@ export default function ProductsPage() {
                   </div>
                   <span className="text-xs font-semibold text-white">Value Produk</span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">Estimasi <strong className="text-slate-200">nilai inventori</strong> berdasarkan harga jual × stok. Ini bukan HPP — gunakan untuk gambaran nilai jual potensial.</p>
+                <p className="text-[11px] text-slate-400 leading-relaxed">Estimasi <strong className="text-slate-200">nilai stok</strong> berdasarkan harga jual × stok. Ini bukan HPP — gunakan untuk gambaran nilai jual potensial.</p>
               </div>
             </PopoverContent>
           </Popover>

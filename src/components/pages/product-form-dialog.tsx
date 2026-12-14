@@ -970,7 +970,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                   {isEdit ? 'Edit Produk' : 'Tambah Produk Baru'}
                 </ResponsiveDialogTitle>
                 <ResponsiveDialogDescription className="text-[11px] text-slate-500 mt-0.5">
-                  {isEdit ? 'Ubah detail produk yang sudah ada' : 'Isi detail produk untuk ditambahkan ke inventori'}
+                  {isEdit ? 'Ubah detail produk yang sudah ada' : 'Isi detail untuk menambah produk baru'}
                 </ResponsiveDialogDescription>
               </div>
             </div>

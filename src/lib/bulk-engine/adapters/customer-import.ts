@@ -42,7 +42,7 @@ const COLUMNS: ColumnSpec[] = [
 export const customerImportClient: BulkClientAdapter = {
   kind: 'customer:add',
   label: 'Tambah Pelanggan (Excel)',
-  description: 'Tambah pelanggan baru secara massal dari Excel. Customer existing di-skip (gunakan Edit untuk update).',
+  description: 'Tambah banyak pelanggan baru sekaligus dari Excel. Pelanggan yang sudah terdaftar dilewati — gunakan Edit Excel untuk mengubah data.',
   icon: 'UserPlus',
   batchSize: 50,
   concurrency: 1,

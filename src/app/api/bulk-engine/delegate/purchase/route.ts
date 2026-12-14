@@ -503,14 +503,19 @@ async function buildEditPayload(
   return { payload, poId: existingPo.id, supplierUpdate, errors }
 }
 
-/** Make an internal fetch to /api/purchases (or /api/purchases/[id]) with the user's auth cookie. */
+/**
+ * Make an internal fetch to /api/purchases (or /api/purchases/[id]) with the user's auth cookie.
+ * baseUrl is derived from the incoming request (works on localhost AND deployed hosts
+ * like Vercel) — never hardcode a host here.
+ */
 async function callPurchaseRoute(
+  baseUrl: string,
   method: 'POST' | 'PUT',
   path: string,
   payload: Record<string, unknown>,
   cookieHeader: string | null,
 ): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
-  const res = await fetch(`http://localhost:3000${path}`, {
+  const res = await fetch(`${baseUrl}${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -578,6 +583,9 @@ export async function POST(request: NextRequest) {
   }
   const outletId = user.outletId
   const cookieHeader = request.headers.get('cookie')
+  // Internal self-call base URL: prefer NEXTAUTH_URL (set on Vercel), fall back to
+  // the request origin (localhost / preview deployments).
+  const baseUrl = (process.env.NEXTAUTH_URL || request.nextUrl.origin).replace(/\/+$/, '')
 
   // ── Parse FormData ──
   let formData: FormData
@@ -682,7 +690,7 @@ export async function POST(request: NextRequest) {
         continue
       }
 
-      const result = await callPurchaseRoute('POST', '/api/purchases', payload, cookieHeader)
+      const result = await callPurchaseRoute(baseUrl, 'POST', '/api/purchases', payload, cookieHeader)
       if (!result.ok) {
         const msg = (result.data.error as string) || `HTTP ${result.status}`
         errors.push({
@@ -741,7 +749,7 @@ export async function POST(request: NextRequest) {
         continue
       }
 
-      const result = await callPurchaseRoute('PUT', `/api/purchases/${poId}`, payload, cookieHeader)
+      const result = await callPurchaseRoute(baseUrl, 'PUT', `/api/purchases/${poId}`, payload, cookieHeader)
       if (!result.ok) {
         const msg = (result.data.error as string) || `HTTP ${result.status}`
         errors.push({

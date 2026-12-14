@@ -74,15 +74,15 @@ export function BulkFloatingWidget() {
   const isCompleted = job?.status === 'completed'
 
   const title = isProcessing
-    ? 'Bulk berjalan'
+    ? 'Proses Excel berjalan'
     : isPaused
-      ? 'Bulk dijeda'
+      ? 'Proses Excel dijeda'
       : isPartial
-        ? 'Bulk sebagian'
+        ? 'Proses Excel sebagian'
         : isFailed
-          ? 'Bulk gagal'
+          ? 'Proses Excel gagal'
           : isCompleted
-            ? 'Bulk selesai'
+            ? 'Proses Excel selesai'
             : ''
 
   const accentBar = isProcessing ? 'bg-emerald-500' : isPaused ? 'bg-amber-500' : isPartial ? 'bg-amber-500' : isFailed ? 'bg-red-500' : 'bg-emerald-500'

@@ -695,6 +695,7 @@ export default function PurchasePage() {
   const [tab, setTab] = useState<string>('purchase')
 
   // ── Guide panels (default hidden, with pulse highlight) ──
+  const [showPageGuide, setShowPageGuide] = useState(false)
   const [showPurchaseGuide, setShowPurchaseGuide] = useState(false)
   const [showPurchaseDialogGuide, setShowPurchaseDialogGuide] = useState(false)
   const [showInventoryGuide, setShowInventoryGuide] = useState(false)
@@ -4113,14 +4114,14 @@ export default function PurchasePage() {
                     <Upload className="h-3.5 w-3.5 text-slate-500 group-hover:text-emerald-400 transition-colors" />
                     <div className="flex-1">
                       <span>Tambah PO Excel</span>
-                      <p className="text-[10px] text-slate-600">Bulk Engine V2 — upload massal</p>
+                      <p className="text-[10px] text-slate-600">Buat banyak PO sekaligus dari file Excel</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => openBulkDialog('purchase:edit')} className="flex items-center gap-2.5 px-3 py-2.5 text-xs text-slate-300 hover:bg-white/[0.04] hover:text-white rounded-lg cursor-pointer focus:bg-white/[0.04] focus:text-white group">
                     <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                     <div className="flex-1">
                       <span>Edit PO Excel</span>
-                      <p className="text-[10px] text-slate-600">Bulk Engine V2 — update massal</p>
+                      <p className="text-[10px] text-slate-600">Perbarui banyak PO sekaligus dari file Excel</p>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -4152,6 +4153,155 @@ export default function PurchasePage() {
                 </div>
               </div>
             )}
+
+            {/* ═══ Dokumentasi Halaman: Cara Kerja & Keperluan ═══ */}
+            <div className={cn(
+              "rounded-lg border transition-all duration-200",
+              showPageGuide
+                ? "bg-white/[0.03] border-white/[0.08]"
+                : "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.1]"
+            )}>
+              <button
+                className="w-full flex items-center justify-between px-3 py-2 md:px-4 md:py-3 text-left group"
+                onClick={() => setShowPageGuide(prev => !prev)}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-6 h-6 md:w-7 md:h-7 rounded-md bg-white/[0.04]">
+                    <Info className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-200 transition-colors" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Cara Kerja &amp; Keperluan Halaman Ini</span>
+                    <p className="text-[11px] text-slate-500 mt-px">Untuk apa halaman ini, alur kerja, dan panduan menu Excel</p>
+                  </div>
+                </div>
+                <ChevronDown className={cn(
+                  'h-4 w-4 text-slate-500 transition-transform duration-200',
+                  showPageGuide ? 'rotate-180 text-slate-300' : ''
+                )} />
+              </button>
+
+              {showPageGuide && (
+                <div className="px-4 pb-4 space-y-0">
+                  <div className="h-px bg-white/[0.06] -mx-4 mb-4" />
+
+                  {/* Untuk apa halaman ini */}
+                  <div className="flex gap-3 py-3">
+                    <div className="flex-shrink-0 mt-px">
+                      <ShoppingCart className="h-4 w-4 text-slate-500" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-200 mb-1">Untuk apa halaman ini?</p>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Halaman ini adalah <span className="text-slate-200 font-medium">pusat pencatatan barang masuk</span> dari supplier dan <span className="text-slate-200 font-medium">pemantauan stok</span>. Setiap pembelian yang disimpan otomatis menambah stok, menghitung HPP (harga pokok), dan mencatat riwayat — jadi tidak perlu input ulang di tempat lain.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/[0.04] -mx-4" />
+
+                  {/* Alur kerja */}
+                  <div className="flex gap-3 py-3">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[10px] font-medium text-slate-300 mt-px">1</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-200 mb-1.5">Alur Kerja Sehari-hari</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        {[
+                          { n: 'Beli', d: 'Belanja ke supplier' },
+                          { n: 'Catat', d: 'Buat Pembelian (manual / Excel)' },
+                          { n: 'Stok masuk', d: 'Otomatis + HPP terhitung' },
+                          { n: 'Jual di POS', d: 'Stok berkurang otomatis' },
+                        ].map((s, i) => (
+                          <div key={s.n} className="relative rounded-md bg-white/[0.02] border border-white/[0.04] px-2.5 py-2">
+                            <p className="text-[10px] font-medium text-slate-200">{s.n}</p>
+                            <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">{s.d}</p>
+                            {i < 3 && <ArrowRight className="hidden sm:block h-3 w-3 text-slate-600 absolute -right-[7px] top-1/2 -translate-y-1/2 z-10" />}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-slate-400 leading-relaxed mt-2.5">
+                        Untuk barang ber-<span className="text-slate-200 font-medium">No. Batch / kadaluarsa</span>, sistem otomatis menjual stok yang kadaluarsanya paling dekat <span className="text-slate-200 font-medium">lebih dulu</span> — barang lama tidak mengendap.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/[0.04] -mx-4" />
+
+                  {/* Dua tab */}
+                  <div className="flex gap-3 py-3">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[10px] font-medium text-slate-300 mt-px">2</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-200 mb-1.5">Dua Tab di Halaman Ini</p>
+                      <div className="space-y-2">
+                        <div className="rounded-md bg-white/[0.02] border border-white/[0.06] border-l-2 border-l-emerald-500/50 px-3 py-2.5">
+                          <p className="text-[11px] font-medium text-slate-200">Tab Pembelian &amp; Inventori</p>
+                          <p className="text-[11px] text-slate-400 leading-relaxed mt-0.5">Riwayat semua PO (Purchase Order) + ringkasan nilai belanja vs omzet. Tempat mencatat &amp; mengoreksi pembelian.</p>
+                        </div>
+                        <div className="rounded-md bg-white/[0.02] border border-white/[0.06] border-l-2 border-l-blue-500/50 px-3 py-2.5">
+                          <p className="text-[11px] font-medium text-slate-200">Tab Inventory Items</p>
+                          <p className="text-[11px] text-slate-400 leading-relaxed mt-0.5">Daftar bahan dengan stok real-time, HPP rata-rata, dan status kadaluarsa. Tempat memantau &amp; merapikan data bahan.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/[0.04] -mx-4" />
+
+                  {/* Menu Excel */}
+                  <div className="flex gap-3 py-3">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[10px] font-medium text-slate-300 mt-px">3</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-200 mb-1">Menu Excel — Kapan Pakai yang Mana?</p>
+                      <p className="text-[11px] text-slate-400 leading-relaxed mb-2.5">
+                        Klik tombol <code className="px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-200 text-[11px] font-mono">Excel</code> di kanan atas tiap tab. Untuk pembelian 1–10 item, cukup <span className="text-slate-200 font-medium">Buat Pembelian</span> manual — Excel dibuat untuk jumlah besar.
+                      </p>
+                      <div className="space-y-2">
+                        {[
+                          { icon: <Download className="h-3.5 w-3.5 text-slate-400" />, t: 'Export Excel', d: 'Unduh semua data PO ke file Excel. Untuk rekap, laporan, atau pengecekan manual.' },
+                          { icon: <Upload className="h-3.5 w-3.5 text-slate-400" />, t: 'Tambah PO Excel', d: 'Belanja banyak sekaligus: unduh template → isi (No. PO, supplier, nama bahan, qty, harga) → upload → PO otomatis dibuat, stok langsung masuk.' },
+                          { icon: <FilePenLine className="h-3.5 w-3.5 text-slate-400" />, t: 'Edit PO Excel', d: 'Koreksi banyak PO sekaligus (qty, harga, supplier) lewat Excel. Baris dicocokkan dengan No. PO yang sudah ada.' },
+                          { icon: <FilePenLine className="h-3.5 w-3.5 text-slate-400" />, t: 'Edit Bahan Excel (tab Inventory)', d: 'Rapikan data bahan (nama, SKU, kategori, satuan, alert) lewat template Excel. Jumlah stok tidak diubah di sini.' },
+                        ].map((m) => (
+                          <div key={m.t} className="flex items-start gap-2.5 rounded-md bg-white/[0.02] border border-white/[0.04] px-3 py-2.5">
+                            <span className="flex-shrink-0 mt-0.5">{m.icon}</span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-medium text-slate-200">{m.t}</p>
+                              <p className="text-[11px] text-slate-400 leading-relaxed mt-0.5">{m.d}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {/* Callout template */}
+                      <div className="mt-3 rounded-md bg-white/[0.02] border border-white/[0.06] border-l-2 border-l-amber-500/60 px-3 py-2.5">
+                        <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-1">Aturan Main Fitur Excel</p>
+                        <ul className="text-[11px] text-slate-400 space-y-1.5">
+                          <li className="flex items-start gap-2">
+                            <span className="text-slate-600 mt-1">—</span>
+                            <span>Selalu <span className="text-slate-200 font-medium">unduh template dulu</span> supaya kolom sesuai &amp; data terbaca sistem</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-slate-600 mt-1">—</span>
+                            <span>Proses berjalan di latar belakang — boleh pindah halaman, progress tampil di pojok layar</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-slate-600 mt-1">—</span>
+                            <span>Baris yang gagal bisa diunduh sebagai laporan error, diperbaiki, lalu diupload ulang <span className="text-slate-200 font-medium">tanpa mengulang baris yang sudah sukses</span></span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-px bg-white/[0.04] -mx-4" />
+
+                  {/* Keamanan data */}
+                  <div className="flex gap-3 py-3">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[10px] font-medium text-slate-300 mt-px">4</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-200 mb-1">Stok &amp; Data Terjaga Otomatis</p>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Pembelian yang barangnya <span className="text-slate-200 font-medium">sudah terpakai/terjual tidak bisa diedit atau dihapus</span> — ikon <Info className="inline h-3 w-3 text-slate-400 -mt-0.5" /> di baris menjelaskan alasannya. Kalau stok fisik beda dengan catatan (hilang, rusak, salah hitung), koreksi lewat <span className="text-slate-200 font-medium">Stock Opname</span> — jangan edit manual.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Panduan Alur Pembelian — Linear / Stripe / Mercury Style */}
             <div className={cn(
@@ -4706,7 +4856,7 @@ export default function PurchasePage() {
                       <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                       <div className="flex-1">
                         <span>Edit Bahan Excel</span>
-                        <p className="text-[10px] text-slate-600">Bulk Engine V2 — update massal</p>
+                        <p className="text-[10px] text-slate-600">Perbarui info banyak bahan sekaligus</p>
                       </div>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -4807,7 +4957,7 @@ export default function PurchasePage() {
                         <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                         <div className="flex-1">
                           <span>Edit Bahan Excel</span>
-                          <p className="text-[10px] text-slate-600">Bulk Engine V2 — update massal</p>
+                          <p className="text-[10px] text-slate-600">Perbarui info banyak bahan sekaligus</p>
                         </div>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -5059,6 +5209,29 @@ export default function PurchasePage() {
                           <li>Item dengan komposisi/resep manual</li>
                         </ul>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Menu di tab ini */}
+                  <div className="mt-3 rounded-md bg-white/[0.02] border border-white/[0.06] px-3 py-2.5">
+                    <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-2.5">Menu di Tab Ini — Kapan Pakai yang Mana?</p>
+                    <div className="space-y-2">
+                      {[
+                        { icon: <Download className="h-3.5 w-3.5 text-slate-400" />, t: 'Export Excel', d: 'Unduh semua data bahan untuk rekap atau pengecekan manual.' },
+                        { icon: <FilePenLine className="h-3.5 w-3.5 text-slate-400" />, t: 'Edit Bahan Excel', d: 'Rapikan data banyak bahan sekaligus (nama, SKU, kategori, satuan, alert) lewat template Excel. Jumlah stok tidak diubah di sini — koreksi stok lewat Stock Opname / Adjustment.' },
+                        { icon: <Tags className="h-3.5 w-3.5 text-slate-400" />, t: 'Kelola Kategori', d: 'Buat / ubah / hapus kelompok bahan supaya mudah dicari.' },
+                        { icon: <Hash className="h-3.5 w-3.5 text-slate-400" />, t: 'Cari Batch', d: 'Lacak nomor batch tertentu: sisa stok, tanggal kadaluarsa, dan dari pembelian mana.' },
+                        { icon: <Flame className="h-3.5 w-3.5 text-slate-400" />, t: 'Waste Report', d: 'Lihat nilai kerugian barang rusak / kadaluarsa dalam periode tertentu.' },
+                        { icon: <Archive className="h-3.5 w-3.5 text-slate-400" />, t: 'Toggle Nonaktif', d: 'Tampilkan bahan yang diarsipkan (sudah tidak dipakai tapi punya riwayat).' },
+                      ].map((m) => (
+                        <div key={m.t} className="flex items-start gap-2.5">
+                          <span className="flex-shrink-0 mt-0.5">{m.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[11px] font-medium text-slate-200">{m.t}</p>
+                            <p className="text-[11px] text-slate-400 leading-relaxed mt-0.5">{m.d}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 

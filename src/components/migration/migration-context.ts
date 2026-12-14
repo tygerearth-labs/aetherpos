@@ -35,7 +35,7 @@ export interface MigrationProcessorContextValue {
   openBatches: MigrationBatch[]
   dbReady: boolean
   /** Current entry mode (INITIAL by default; PARTIAL when opened from the
-   *  dashboard partial card or the permanent Products → Import & Migration menu). */
+   *  dashboard partial card or the permanent Products → Import Excel (Wizard) menu). */
   entryMode: MigrationEntryMode
 
   openWizard: (entryMode?: MigrationEntryMode) => void

@@ -46,7 +46,7 @@ const COLUMNS: ColumnSpec[] = [
 export const inventoryAdjustmentClient: BulkClientAdapter = {
   kind: 'inventory:edit',
   label: 'Edit Bahan Baku (Excel)',
-  description: 'Update metadata bahan baku (nama, SKU, kategori, satuan, alert). Stok & avgCost read-only (pakai Stock Opname/Adjust).',
+  description: 'Perbarui info bahan baku (nama, SKU, kategori, satuan, alert stok) dari Excel. Jumlah stok tidak diubah di sini — gunakan Stock Opname atau Adjustment.',
   icon: 'Boxes',
   batchSize: 50,
   concurrency: 1,

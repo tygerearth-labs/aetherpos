@@ -163,7 +163,7 @@ function mapPurchaseEditDelegateResponse(data: Record<string, unknown>): BatchRe
 export const purchaseEditClient: BulkClientAdapter = {
   kind: 'purchase:edit',
   label: 'Edit Pembelian (Excel)',
-  description: 'Edit Purchase Order existing dari Excel. Match by No. PO (orderNumber). Reuses /api/purchases/[id] (reversal + reapply + FEFO + HPP).',
+  description: 'Perbarui banyak PO yang sudah ada sekaligus dari Excel. Setiap baris dicocokkan dengan No. PO — stok lama dibatalkan dengan aman lalu diterapkan ulang.',
   icon: 'ShoppingCart',
   batchSize: 50,
   concurrency: 1,

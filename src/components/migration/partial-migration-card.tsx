@@ -15,7 +15,7 @@
  *
  * Dismiss is local-only via the `partialMigrationCardDismissed` localStorage
  * flag (NOT migrationCompleted). The Migration Wizard remains permanently
- * accessible from Products → Import & Migration regardless of dismissal.
+ * accessible from Products → Import Excel (Wizard) regardless of dismissal.
  */
 
 import { motion } from 'framer-motion'

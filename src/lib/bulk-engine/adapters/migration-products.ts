@@ -55,8 +55,8 @@ function mapMigrationResponse(data: Record<string, unknown>): BatchResult {
 
 export const migrationProductsAdapter: BulkClientAdapter = {
   kind: 'product:add',
-  label: 'Tambah Produk (Excel)',
-  description: 'Import produk baru dari Excel (produk + stok + bahan baku + komposisi). Reuses migration import logic.',
+  label: 'Import Produk (Excel)',
+  description: 'Tambah banyak produk baru sekaligus dari Excel — termasuk stok awal, bahan baku, dan komposisi (BOM).',
   icon: 'PackagePlus',
   batchSize: 50,
   concurrency: 1,
