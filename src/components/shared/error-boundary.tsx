@@ -12,6 +12,7 @@ interface Props {
 interface State {
   hasError: boolean
   error: Error | null
+  copied: boolean
 }
 
 /**
@@ -60,7 +61,7 @@ function OfflinePageFallback({ onBackToPos }: { onBackToPos: () => void }) {
 export class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props)
-    this.state = { hasError: false, error: null }
+    this.state = { hasError: false, error: null, copied: false }
   }
 
   static getDerivedStateFromError(error: Error): State {
@@ -72,7 +73,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   private handleRetry = () => {
-    this.setState({ hasError: false, error: null })
+    this.setState({ hasError: false, error: null, copied: false })
   }
 
   /**
@@ -108,14 +109,31 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <div className="h-14 w-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
             <AlertTriangle className="h-7 w-7 text-red-400" />
           </div>
-          <h2 className="text-lg font-semibold text-white mb-2">Halaman Error</h2>
-          <p className="text-sm text-slate-400 max-w-md mb-1">
-            Terjadi kesalahan saat memuat halaman ini.
+          <h2 className="text-lg font-semibold text-white mb-2">Terjadi Kesalahan</h2>
+          <p className="text-sm text-slate-300 max-w-md mb-1">
+            Halaman ini gagal dimuat. Periksa koneksi internet Anda, lalu coba lagi.
+            Bila masalah berlanjut, laporkan dengan detail teknis di bawah.
           </p>
           {this.state.error?.message && (
-            <p className="text-xs text-slate-500 max-w-md mb-6 font-mono break-all">
-              {this.state.error.message}
-            </p>
+            <details className="max-w-md mb-6 mt-3 text-left">
+              <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-200 transition-colors select-none">
+                Detail teknis (untuk dilaporkan)
+              </summary>
+              <div className="mt-2 flex items-start gap-2">
+                <code className="flex-1 text-[11px] text-slate-400 bg-white/[0.03] border border-white/[0.06] rounded-lg p-2.5 font-mono break-all leading-relaxed">
+                  {this.state.error.message}
+                </code>
+                <button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(this.state.error?.message ?? '')
+                    this.setState({ copied: true })
+                  }}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08] px-2.5 py-1.5 text-[11px] text-slate-300 hover:text-white hover:bg-white/[0.1] transition-colors"
+                >
+                  {this.state.copied ? 'Tersalin' : 'Salin'}
+                </button>
+              </div>
+            </details>
           )}
           <div className="flex gap-3">
             <button

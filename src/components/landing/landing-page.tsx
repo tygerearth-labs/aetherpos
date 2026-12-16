@@ -205,7 +205,7 @@ function ScreenshotCard({ label, src }: { label: string; src: string }) {
 /* ── Pricing feature row ── */
 function PricingFeature({ included }: { included: boolean | string }) {
   if (included === true) return <Check className="size-4 text-aether-cyan shrink-0" />;
-  if (included === false) return <X className="size-4 text-slate-600 shrink-0" />;
+  if (included === false) return <X className="size-4 text-slate-400 shrink-0" />;
   return <span className="text-xs text-slate-300 font-medium">{included}</span>;
 }
 
@@ -1029,19 +1029,19 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
           <div className="flex items-center gap-4">
             <button
               onClick={() => scrollTo("features")}
-              className="text-xs text-slate-600 hover:text-slate-400 transition-colors"
+              className="text-xs text-slate-400 hover:text-slate-400 transition-colors"
             >
               Fitur
             </button>
             <button
               onClick={() => scrollTo("pricing")}
-              className="text-xs text-slate-600 hover:text-slate-400 transition-colors"
+              className="text-xs text-slate-400 hover:text-slate-400 transition-colors"
             >
               Harga
             </button>
             <button
               onClick={() => scrollTo("founder")}
-              className="text-xs text-slate-600 hover:text-slate-400 transition-colors"
+              className="text-xs text-slate-400 hover:text-slate-400 transition-colors"
             >
               Tentang
             </button>

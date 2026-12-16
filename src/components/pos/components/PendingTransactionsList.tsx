@@ -22,7 +22,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatDateTimeID } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
@@ -210,8 +210,7 @@ function PendingTransactionsList({
    * @returns Formatted string e.g. "01 Jan 2025, 14:30"
    */
   const formatTime = (ts: number) => {
-    const d = new Date(ts)
-    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return formatDateTimeID(ts)
   }
 
   /**
@@ -339,7 +338,7 @@ function PendingTransactionsList({
                 size="sm"
                 variant="ghost"
                 onClick={() => deleteOne(tx.id!)}
-                className="absolute top-2.5 right-2.5 h-6 w-6 px-0 text-slate-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                className="absolute top-2.5 right-2.5 h-6 w-6 px-0 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
               >
                 <X className="h-3 w-3" strokeWidth={2} />
               </Button>
@@ -359,7 +358,7 @@ function PendingTransactionsList({
                       {itemCount} item
                     </span>
                     <span className="text-slate-700">·</span>
-                    <span className="text-[10px] text-slate-600">{formatTime(tx.createdAt)}</span>
+                    <span className="text-[10px] text-slate-400">{formatTime(tx.createdAt)}</span>
                   </div>
                 </div>
                 <div className="shrink-0">

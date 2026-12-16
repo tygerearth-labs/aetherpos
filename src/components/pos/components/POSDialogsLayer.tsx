@@ -31,6 +31,7 @@ import {
   CloudOff,
   Clock,
   User,
+  Lightbulb,
 } from 'lucide-react'
 
 import { PaymentDialog } from '../../pos/payment-dialog'
@@ -275,15 +276,16 @@ function PendingListContent({
     return (
       <div className="text-center py-8">
         <div className="w-16 h-16 rounded-2xl bg-white/[0.03] flex items-center justify-center mx-auto mb-3.5 border border-white/[0.06]">
-          <ClockArrowDown className="h-7 w-7 text-slate-600" strokeWidth={1.5} />
+          <ClockArrowDown className="h-7 w-7 text-slate-400" strokeWidth={1.5} />
         </div>
         <p className="text-sm text-white font-bold">Belum Ada yang Ditunda</p>
         <p className="text-[11px] text-slate-500 mt-1.5 max-w-[220px] mx-auto leading-relaxed">
           Saat melayani pelanggan, Anda bisa menunda transaksi yang sedang berjalan lalu melanjutkannya nanti.
         </p>
         <div className="mt-4 mx-auto max-w-[260px] px-3 py-2.5 rounded-xl bg-amber-500/[0.06] border border-amber-500/[0.08]">
-          <p className="text-[10px] text-amber-400/80 leading-relaxed text-left">
-            {'💡 '}<span className="font-medium text-amber-400">Tip:</span> Gunakan tombol <span className="font-semibold text-white">Tunda</span> di keranjang untuk menahan sementara pesanan ini.
+          <p className="text-[10px] text-amber-400/80 leading-relaxed text-left flex gap-1.5">
+            <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+            <span><span className="font-medium text-amber-400">Tip:</span> Gunakan tombol <span className="font-semibold text-white">Tunda</span> di keranjang untuk menahan sementara pesanan ini.</span>
           </p>
         </div>
       </div>
@@ -314,7 +316,7 @@ function PendingListContent({
               size="sm"
               variant="ghost"
               onClick={() => onDelete(pending.id!)}
-              className="absolute top-2.5 right-2.5 h-6 w-6 px-0 text-slate-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+              className="absolute top-2.5 right-2.5 h-6 w-6 px-0 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
             >
               <X className="h-3 w-3" strokeWidth={2} />
             </Button>
@@ -348,12 +350,12 @@ function PendingListContent({
                     <span className="font-mono text-slate-500 w-5 text-right shrink-0">{item.qty}×</span>
                     <span className="text-slate-300 truncate">{item.product.name}</span>
                     {item.variant && (
-                      <span className="text-slate-600 text-[10px] truncate">{item.variant.name}</span>
+                      <span className="text-slate-400 text-[10px] truncate">{item.variant.name}</span>
                     )}
                   </div>
                 ))}
                 {items.length > 3 && (
-                  <p className="text-[10px] text-slate-600 pl-7">+{items.length - 3} item lainnya</p>
+                  <p className="text-[10px] text-slate-400 pl-7">+{items.length - 3} item lainnya</p>
                 )}
               </div>
             </div>
@@ -361,7 +363,7 @@ function PendingListContent({
             {/* Note — chat bubble style */}
             {pending.note && (
               <div className="flex items-start gap-1.5">
-                <MessageSquare className="h-3 w-3 text-slate-600 shrink-0 mt-0.5" strokeWidth={1.5} />
+                <MessageSquare className="h-3 w-3 text-slate-400 shrink-0 mt-0.5" strokeWidth={1.5} />
                 <div className="rounded-xl rounded-tl-sm bg-white/[0.03] border border-white/[0.05] px-3 py-2 max-w-full">
                   <p className="text-[11px] text-slate-400 leading-relaxed">{pending.note}</p>
                 </div>
@@ -463,7 +465,7 @@ export function POSDialogsLayer({
               </div>
             ) : variantPicker.variants.length === 0 ? (
               <div className="text-center py-8">
-                <Package className="h-8 w-8 text-slate-600 mx-auto mb-2" strokeWidth={1.5} />
+                <Package className="h-8 w-8 text-slate-400 mx-auto mb-2" strokeWidth={1.5} />
                 <p className="text-xs text-slate-500">Tidak ada varian tersedia</p>
               </div>
             ) : (
@@ -600,7 +602,7 @@ export function POSDialogsLayer({
               placeholder="Contoh: customer minta ditunda, menunggu pembayaran..."
               rows={3}
               autoFocus
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-slate-600 text-sm rounded-xl px-3.5 py-2.5 resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/50 focus-visible:border-cyan-500/30 transition-all"
+              className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-slate-400 text-sm rounded-xl px-3.5 py-2.5 resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/50 focus-visible:border-cyan-500/30 transition-all"
             />
           </div>
           <ResponsiveDialogFooter className="gap-2">

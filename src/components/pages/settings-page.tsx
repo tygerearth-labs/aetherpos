@@ -86,6 +86,8 @@ import {
   Link2 as LinkIcon,
   AlertCircle,
 } from 'lucide-react'
+import { ScrollableRow } from '@/components/shared/scrollable-row'
+import { EmptyState } from '@/components/shared/state-components'
 
 // ==================== TYPES ====================
 
@@ -284,8 +286,9 @@ function SettingsTabs({ isOwner }: { isOwner: boolean }) {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-      {/* Horizontal scrollable tab bar - no scrollbar */}
-      <div className="overflow-x-auto scrollbar-hide -mx-1 px-1">
+      {/* Horizontal scrollable tab bar — UX AUDIT FIX (S4): honest scroll
+          affordance instead of invisible scrollbar. */}
+      <ScrollableRow aria-label="Tab pengaturan" className="-mx-1 px-1">
         <TabsList className="inline-flex h-auto w-max gap-1 bg-transparent p-0">
           {tabs.map((tab) => (
             <TabsTrigger
@@ -298,7 +301,7 @@ function SettingsTabs({ isOwner }: { isOwner: boolean }) {
             </TabsTrigger>
           ))}
         </TabsList>
-      </div>
+      </ScrollableRow>
 
       <div className="min-w-0">
         <TabsContent value="outlet">
@@ -356,8 +359,8 @@ function PaymentPromoSubTabs() {
 
   return (
     <div className="space-y-4">
-      {/* Secondary navigation: horizontal scroll on mobile, pill buttons on desktop */}
-      <div className="overflow-x-auto scrollbar-hide -mx-1 px-1">
+      {/* Secondary navigation — UX AUDIT FIX (S4): scroll affordance. */}
+      <ScrollableRow aria-label="Sub-tab pembayaran & promo" className="-mx-1 px-1">
         <div className="inline-flex h-auto w-max gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.04]">
           {subTabs.map((tab) => {
             const isActive = activeSub === tab.value
@@ -378,7 +381,7 @@ function PaymentPromoSubTabs() {
             )
           })}
         </div>
-      </div>
+      </ScrollableRow>
 
       {/* Active sub-tab description */}
       <div className="flex items-center gap-2 text-[11px] text-slate-500">
@@ -745,7 +748,7 @@ function TaxTab() {
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
               </div>
-              <p className="text-[10px] text-slate-600">Tarif PPN standar Indonesia: 11%</p>
+              <p className="text-[10px] text-slate-400">Tarif PPN standar Indonesia: 11%</p>
             </div>
 
             {/* Example formula */}
@@ -1361,11 +1364,13 @@ function PromoTab() {
             ))}
           </div>
         ) : promos.length === 0 ? (
-          <div className="py-8 text-center">
-            <Tag className="h-10 w-10 text-zinc-700 mx-auto mb-2" />
-            <p className="text-sm text-slate-500">Belum ada promo</p>
-            <p className="text-[11px] text-slate-600 mt-0.5">Tambahkan promo untuk menarik pelanggan</p>
-          </div>
+          // UX AUDIT FIX (W1): promo empty state now opens the create dialog.
+          <EmptyState
+            icon={<Tag className="h-10 w-10" />}
+            title="Belum ada promo"
+            description="Buat diskon manual atau promo otomatis untuk menarik lebih banyak pelanggan."
+            primaryAction={{ label: 'Tambah Promo', onClick: openCreate, icon: <Plus className="h-4 w-4" /> }}
+          />
         ) : (
           <div className="rounded-lg border border-white/[0.06] overflow-x-auto">
             <Table>
@@ -3093,13 +3098,13 @@ function MultiOutletTab() {
             <div className="py-6 text-center">
               <Building2 className="h-8 w-8 text-zinc-700 mx-auto mb-2" />
               <p className="text-sm text-slate-500">Belum ada outlet cabang</p>
-              <p className="text-[11px] text-slate-600">Tambahkan outlet cabang untuk memperluas bisnis Anda</p>
+              <p className="text-[11px] text-slate-400">Tambahkan outlet cabang untuk memperluas bisnis Anda</p>
             </div>
           )}
 
           <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5">
-            <p className="text-[10px] text-amber-400 text-center">
-              🔒 Fitur <span className="font-medium">Tambah Cabang</span> sedang dalam pengembangan. Segera hadir!
+            <p className="text-[10px] text-amber-400 text-center flex items-center justify-center gap-1.5">
+              <Lock className="h-3 w-3 shrink-0" /> Fitur <span className="font-medium">Tambah Cabang</span> sedang dalam pengembangan. Segera hadir!
             </p>
           </div>
         </CardContent>

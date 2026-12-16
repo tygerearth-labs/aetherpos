@@ -27,7 +27,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatWeekdayShortID, formatTimeID, formatDateTimeID } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -345,7 +345,7 @@ export default function PosPage() {
               <div className="hidden sm:flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-white/[0.03] border border-white/[0.05] text-[10px] text-slate-400 shrink-0">
                 <Package className="h-3 w-3 text-slate-500" />
                 <span className="tabular-nums font-medium text-slate-300">{products.products.length}</span>
-                <span className="text-slate-600">produk</span>
+                <span className="text-slate-400">produk</span>
               </div>
             )}
             <SyncButton sync={sync} />
@@ -388,7 +388,7 @@ export default function PosPage() {
             ) : products.products.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-64 gap-3 text-slate-500">
                 <div className="h-10 w-10 rounded-md bg-white/[0.03] flex items-center justify-center">
-                  <Package className="h-5 w-5 text-slate-600" />
+                  <Package className="h-5 w-5 text-slate-400" />
                 </div>
                 <p className="text-sm">Tidak ada produk ditemukan</p>
               </div>
@@ -407,7 +407,7 @@ export default function PosPage() {
                       <span className="h-px flex-1 bg-red-500/15" />
                       <PackageX className="h-3.5 w-3.5 text-red-400/70" strokeWidth={1.5} />
                       <span className="text-[11px] font-semibold text-red-400/80 uppercase tracking-wider">Stok Habis</span>
-                      <span className="text-[10px] text-slate-600 tabular-nums">({products.outOfStockProducts.length})</span>
+                      <span className="text-[10px] text-slate-400 tabular-nums">({products.outOfStockProducts.length})</span>
                       <span className="h-px flex-1 bg-red-500/15" />
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
@@ -418,7 +418,7 @@ export default function PosPage() {
                   </div>
                 )}
 
-                <div className="px-3 py-3 flex items-center justify-center gap-2 text-[10px] text-slate-600">
+                <div className="px-3 py-3 flex items-center justify-center gap-2 text-[10px] text-slate-400">
                   <span className="h-px flex-1 max-w-12 bg-white/[0.04]" />
                   <Package className="h-3 w-3" />
                   <span className="tabular-nums">
@@ -660,8 +660,8 @@ export default function PosPage() {
           </SheetHeader>
           <div className="flex-1 overflow-y-auto px-3 py-2">
             {checkout.pendingList.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-40 gap-3 text-slate-600">
-                <Clock className="h-8 w-8 text-slate-600" />
+              <div className="flex flex-col items-center justify-center h-40 gap-3 text-slate-400">
+                <Clock className="h-8 w-8 text-slate-400" />
                 <p className="text-sm text-slate-500">Tidak ada transaksi tertunda</p>
               </div>
             ) : (
@@ -736,8 +736,8 @@ function PosInfoStrip({ outletName, cashierName, now, todaySummary, isOnline }: 
   todaySummary: { count: number; total: number } | null
   isOnline: boolean
 }) {
-  const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' })
-  const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  const dateStr = formatWeekdayShortID(now)
+  const timeStr = formatTimeID(now)
   const todayTitle = todaySummary
     ? `Hari ini: ${todaySummary.count} tx · ${formatCurrency(todaySummary.total)}`
     : 'Hari ini: belum ada transaksi'
@@ -1284,7 +1284,7 @@ function CartPanel({ cart, customers, settings, selectedPromo, onSelectPromo, pr
                 </Button>
               </div>
               {/* Shortcut hint */}
-              <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-600">
+              <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-400">
                 <ScanLine className="h-3 w-3" />
                 <span>Tip: gunakan kolom pencarian untuk scan barcode</span>
               </div>
@@ -1545,8 +1545,8 @@ function CartItemRow({ item, cart, manualDiscountEnabled }: { item: CartItem; ca
             )}
             title="Edit harga"
           >
-            {displaySku && <span className="truncate text-slate-600">{displaySku} ·</span>}
-            {hasCustomPrice && <span className="line-through text-slate-600 tabular-nums">{formatCurrency(price)}</span>}
+            {displaySku && <span className="truncate text-slate-400">{displaySku} ·</span>}
+            {hasCustomPrice && <span className="line-through text-slate-400 tabular-nums">{formatCurrency(price)}</span>}
             <span className="tabular-nums truncate">{formatCurrency(effPrice)}{unit ? `/${unit}` : ''}</span>
             <Pencil className="h-2.5 w-2.5 opacity-40 shrink-0" />
           </button>
@@ -1555,8 +1555,8 @@ function CartItemRow({ item, cart, manualDiscountEnabled }: { item: CartItem; ca
             className={cn('inline-flex items-center gap-1 text-[10px] max-w-full', hasCustomPrice ? 'text-amber-400 font-medium' : 'text-slate-500')}
             title="Diskon manual dinonaktifkan di Pengaturan"
           >
-            {displaySku && <span className="truncate text-slate-600">{displaySku} ·</span>}
-            {hasCustomPrice && <span className="line-through text-slate-600 tabular-nums">{formatCurrency(price)}</span>}
+            {displaySku && <span className="truncate text-slate-400">{displaySku} ·</span>}
+            {hasCustomPrice && <span className="line-through text-slate-400 tabular-nums">{formatCurrency(price)}</span>}
             <span className="tabular-nums truncate">{formatCurrency(effPrice)}{unit ? `/${unit}` : ''}</span>
           </div>
         )}
@@ -1613,7 +1613,7 @@ function CartItemRow({ item, cart, manualDiscountEnabled }: { item: CartItem; ca
         {/* Delete — subtle by default, prominent on hover */}
         <button
           onClick={() => cart.removeFromCart(item.product.id, item.variant?.id || undefined)}
-          className="h-4 w-4 rounded text-slate-600 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+          className="h-4 w-4 rounded text-slate-400 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
           title="Hapus item"
           aria-label={`Hapus ${item.product.name}${item.variant ? ' - ' + item.variant.name : ''}`}
         >
@@ -1653,7 +1653,7 @@ function CustomerSelector({ customers }: { customers: ReturnType<typeof usePosCu
                     {customers.selectedCustomer.whatsapp}
                   </span>
                 ) : (
-                  <span className="text-slate-600 italic">Tanpa kontak</span>
+                  <span className="text-slate-400 italic">Tanpa kontak</span>
                 )}
                 <span className="text-slate-700 shrink-0">·</span>
                 <span className="flex items-center gap-0.5 shrink-0 tabular-nums" title="Loyalty points">
@@ -1703,7 +1703,7 @@ function CustomerSelector({ customers }: { customers: ReturnType<typeof usePosCu
                   {c.whatsapp ? (
                     <span className="tabular-nums truncate">{c.whatsapp}</span>
                   ) : (
-                    <span className="text-slate-600 italic">Tanpa kontak</span>
+                    <span className="text-slate-400 italic">Tanpa kontak</span>
                   )}
                   <span className="text-slate-700 shrink-0">·</span>
                   <span className="flex items-center gap-0.5 shrink-0 tabular-nums">
@@ -2001,7 +2001,7 @@ function PendingRow({ pending, onResume, onDelete }: {
   onDelete: () => void
 }) {
   const itemCount = pending.items.reduce((s, i) => s + i.qty, 0)
-  const time = new Date(pending.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const time = formatDateTimeID(pending.createdAt)
   const initial = (pending.customerName || 'W').charAt(0).toUpperCase()
   return (
     <div className="flex items-center gap-3 py-2 border-b border-white/[0.04] last:border-b-0">

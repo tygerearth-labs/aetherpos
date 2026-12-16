@@ -64,6 +64,7 @@ import {
   Camera,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EmptyState } from '@/components/shared/state-components'
 import { BarcodeScannerDialog } from '@/components/shared/barcode-scanner-dialog'
 
 // ── Types ──
@@ -974,9 +975,9 @@ export default function TransferPage() {
               <p className="text-xs font-medium text-sky-300">Alur Transfer Stok Antar Outlet</p>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
                 <span className="flex items-center gap-1"><CircleDot className="h-2.5 w-2.5 text-amber-400" /><span className="text-slate-300">1. Buat Draft</span></span>
-                <span className="text-slate-600">→</span>
+                <span className="text-slate-400">→</span>
                 <span className="flex items-center gap-1"><CircleDot className="h-2.5 w-2.5 text-sky-400" /><span className="text-slate-300">2. Kirim (stok dikurangi)</span></span>
-                <span className="text-slate-600">→</span>
+                <span className="text-slate-400">→</span>
                 <span className="flex items-center gap-1"><CircleDot className="h-2.5 w-2.5 text-emerald-400" /><span className="text-slate-300">3. Terima cabang (stok ditambah/restock otomatis)</span></span>
               </div>
             </div>
@@ -1006,7 +1007,7 @@ export default function TransferPage() {
         <motion.div variants={itemVariants}>
           <Card className="bg-nebula border-white/[0.06]">
             <CardContent className="py-12 text-center">
-              <Truck className="h-10 w-10 text-slate-600 mx-auto mb-3" />
+              <Truck className="h-10 w-10 text-slate-400 mx-auto mb-3" />
               <p className="text-sm text-slate-400">Outlet belum tergabung dalam grup</p>
               <p className="text-xs text-slate-500 mt-1">Hubungkan outlet ke grup untuk mengaktifkan fitur transfer stok</p>
             </CardContent>
@@ -1075,9 +1076,18 @@ export default function TransferPage() {
                     <TableBody>
                       {transfers.length === 0 ? (
                         <TableRow className="border-white/[0.04] hover:bg-transparent">
-                          <TableCell colSpan={9} className="text-center py-12">
-                            <Package className="h-8 w-8 text-slate-600 mx-auto mb-2" />
-                            <p className="text-sm text-slate-500">Belum ada transfer</p>
+                          <TableCell colSpan={9} className="text-center py-8">
+                            {/* UX AUDIT FIX (W1): empty transfer list gets a CTA. */}
+                            <EmptyState
+                              icon={<Package className="h-10 w-10" />}
+                              title={mainTab === 'item' ? 'Belum ada transfer item' : 'Belum ada transfer'}
+                              description="Transfer antar outlet akan muncul di sini setelah Anda membuat satu."
+                              primaryAction={{
+                                label: mainTab === 'item' ? 'Buat Transfer Item' : 'Buat Transfer',
+                                onClick: () => (mainTab === 'item' ? setInvCreateOpen(true) : setCreateOpen(true)),
+                                icon: <Plus className="h-4 w-4" />,
+                              }}
+                            />
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -1173,12 +1183,18 @@ export default function TransferPage() {
               {/* Mobile Cards */}
               <div className="md:hidden mt-4 space-y-2">
                 {transfers.length === 0 ? (
-                  <Card className="bg-nebula border-white/[0.06]">
-                    <CardContent className="py-12 text-center">
-                      <Package className="h-8 w-8 text-slate-600 mx-auto mb-2" />
-                      <p className="text-sm text-slate-500">Belum ada transfer</p>
-                    </CardContent>
-                  </Card>
+                  // UX AUDIT FIX (W1): mobile empty transfer list gets a CTA.
+                  <EmptyState
+                    icon={<Package className="h-10 w-10" />}
+                    title={mainTab === 'item' ? 'Belum ada transfer item' : 'Belum ada transfer'}
+                    description="Transfer antar outlet akan muncul di sini setelah Anda membuat satu."
+                    primaryAction={{
+                      label: mainTab === 'item' ? 'Buat Transfer Item' : 'Buat Transfer',
+                      onClick: () => (mainTab === 'item' ? setInvCreateOpen(true) : setCreateOpen(true)),
+                      icon: <Plus className="h-4 w-4" />,
+                    }}
+                    className="rounded-2xl border border-white/[0.06] bg-nebula"
+                  />
                 ) : (
                   <AnimatePresence>
                     {transfers.map((t) => (
@@ -1317,7 +1333,7 @@ export default function TransferPage() {
                         ) : invTransfers.length === 0 ? (
                           <TableRow className="border-white/[0.04] hover:bg-transparent">
                             <TableCell colSpan={8} className="text-center py-12">
-                              <PackageOpen className="h-8 w-8 text-slate-600 mx-auto mb-2" />
+                              <PackageOpen className="h-8 w-8 text-slate-400 mx-auto mb-2" />
                               <p className="text-sm text-slate-500">Belum ada transfer item</p>
                             </TableCell>
                           </TableRow>
@@ -1425,7 +1441,7 @@ export default function TransferPage() {
                   ) : invTransfers.length === 0 ? (
                     <Card className="bg-nebula border-white/[0.06]">
                       <CardContent className="py-12 text-center">
-                        <PackageOpen className="h-8 w-8 text-slate-600 mx-auto mb-2" />
+                        <PackageOpen className="h-8 w-8 text-slate-400 mx-auto mb-2" />
                         <p className="text-sm text-slate-500">Belum ada transfer item</p>
                       </CardContent>
                     </Card>
@@ -1769,7 +1785,7 @@ export default function TransferPage() {
               <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
                 {createItems.length === 0 ? (
                   <div className="py-6 text-center">
-                    <ShoppingCart className="h-6 w-6 text-slate-600 mx-auto mb-1.5" />
+                    <ShoppingCart className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
                     <p className="text-[11px] text-slate-500">Cari dan tambahkan produk</p>
                   </div>
                 ) : (
@@ -2087,7 +2103,7 @@ export default function TransferPage() {
               <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
                 {invCreateItems.length === 0 ? (
                   <div className="py-6 text-center">
-                    <FlaskConical className="h-6 w-6 text-slate-600 mx-auto mb-1.5" />
+                    <FlaskConical className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
                     <p className="text-[11px] text-slate-500">Cari dan tambahkan item</p>
                   </div>
                 ) : (

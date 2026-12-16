@@ -113,7 +113,7 @@ export function MobileFilterSheet({
                     {section.title}
                   </p>
                   {section.subtitle && (
-                    <p className="text-[10px] text-slate-600 mt-0.5">{section.subtitle}</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{section.subtitle}</p>
                   )}
                 </div>
                 <div className="space-y-0.5">

@@ -204,7 +204,7 @@ export function ImportModeDialog({ selected, onSelect, onDownloadTemplate }: Imp
                         <Icon className="h-3 w-3 text-slate-500 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-[11px] font-medium text-slate-300 truncate">{ind.name}</p>
-                          <p className="text-[9px] text-slate-600 truncate">{ind.reason}</p>
+                          <p className="text-[9px] text-slate-400 truncate">{ind.reason}</p>
                         </div>
                       </div>
                     )
@@ -230,7 +230,7 @@ export function ImportModeDialog({ selected, onSelect, onDownloadTemplate }: Imp
                         <Icon className="h-3 w-3 text-slate-500 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-[11px] font-medium text-slate-300 truncate">{ind.name}</p>
-                          <p className="text-[9px] text-slate-600 truncate">{ind.reason}</p>
+                          <p className="text-[9px] text-slate-400 truncate">{ind.reason}</p>
                         </div>
                       </div>
                     )
@@ -256,7 +256,7 @@ export function ImportModeDialog({ selected, onSelect, onDownloadTemplate }: Imp
                         <Icon className="h-3 w-3 text-slate-500 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-[11px] font-medium text-slate-300 truncate">{ind.name}</p>
-                          <p className="text-[9px] text-slate-600 truncate">{ind.reason}</p>
+                          <p className="text-[9px] text-slate-400 truncate">{ind.reason}</p>
                         </div>
                       </div>
                     )

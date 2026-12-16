@@ -15,6 +15,9 @@ import AuthView from '@/components/auth/auth-view'
 import LandingPage from '@/components/landing/landing-page'
 import { Loader2, WifiOff, ShieldCheck } from 'lucide-react'
 import { ErrorBoundary } from '@/components/shared/error-boundary'
+import { PageLoader } from '@/components/shared/state-components'
+import { CommandMenu } from '@/components/layout/command-menu'
+import { useNavPermissions } from '@/hooks/use-nav-permissions'
 import { MigrationProcessorProvider } from '@/components/migration/migration-processor-provider'
 import { MigrationWizard } from '@/components/migration/migration-wizard'
 import { MigrationFloatingWidget } from '@/components/migration/migration-floating-widget'
@@ -42,21 +45,12 @@ const InventoryMovementPage = lazy(() => import('@/components/pages/inventory-mo
 const StockOpnamePage = lazy(() => import('@/components/pages/stock-opname-page'))
 
 // ── Page-level Suspense fallback ──
-function PageLoader() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
-        <span className="text-xs text-slate-600">Loading...</span>
-      </div>
-    </div>
-  )
-}
-
+// UX AUDIT (Bab 8): the shared PageLoader from state-components is the single
+// loading component — the previous local duplicate was removed.
 function LazyPage({ children }: { children: React.ReactNode }) {
   return (
     <ErrorBoundary>
-      <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      <Suspense fallback={<PageLoader message="Memuat halaman..." size="sm" />}>{children}</Suspense>
     </ErrorBoundary>
   )
 }
@@ -67,7 +61,7 @@ function InitScreen() {
     <div className="min-h-screen bg-deep-space flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <img src="/logo.png" alt="AETHER" className="h-8 w-8 rounded-lg object-contain animate-pulse" />
-        <span className="text-[10px] text-slate-600 uppercase tracking-[0.15em] font-medium">Initializing</span>
+        <span className="text-[10px] text-slate-400 uppercase tracking-[0.15em] font-medium">Menyiapkan...</span>
       </div>
     </div>
   )
@@ -75,27 +69,12 @@ function InitScreen() {
 
 // ── App Ready Gate — waits for plan + permissions before rendering UI ──
 function AppReadyGate({ children }: { children: React.ReactNode }) {
-  const { plan, features, isLoading: planLoading } = usePlan()
-  const { data: session } = useSession()
-  const isOwner = session?.user?.role === 'OWNER'
-  const [permissionsReady, setPermissionsReady] = useState(false)
+  const { plan, isLoading: planLoading } = usePlan()
 
-  // Fetch permissions for crew users
-  useEffect(() => {
-    if (isOwner) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPermissionsReady(true)
-      return
-    }
-    let cancelled = false
-    ;(async () => {
-      try {
-        await fetch('/api/settings/permissions/my')
-      } catch { /* fallback */ }
-      if (!cancelled) setPermissionsReady(true)
-    })()
-    return () => { cancelled = true }
-  }, [isOwner])
+  // UX AUDIT FIX (S5): reuses the shared nav-permissions probe instead of a
+  // third duplicate fetch of /api/settings/permissions/my. The probe already
+  // short-circuits for OWNER, so no role check is needed here.
+  const { loaded: permissionsReady } = useNavPermissions()
 
   const ready = !planLoading && permissionsReady
 
@@ -109,11 +88,11 @@ function AppReadyGate({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex flex-col items-center gap-1">
             <span className="text-[11px] text-slate-400 font-medium">
-              {planLoading ? 'Verifying account plan...' : 'Loading permissions...'}
+              {planLoading ? 'Memeriksa paket akun...' : 'Memuat izin...'}
             </span>
             {plan && (
-              <span className="text-[9px] text-slate-600">
-                {plan.label} {plan.isSuspended && '(Suspended)'}
+              <span className="text-[9px] text-slate-400">
+                {plan.label} {plan.isSuspended && '(Ditangguhkan)'}
               </span>
             )}
           </div>
@@ -135,6 +114,18 @@ function AppContent() {
   const { collapsed } = useSidebarStore()
   const [showAuth, setShowAuth] = useState(false)
   const isOnline = useOnlineStatus()
+
+  // UX AUDIT FIX (W5): hydrate the page from ?page= on first mount and keep
+  // the browser Back/Forward buttons working via popstate. Without this the
+  // single-route SPA trapped users on the dashboard after refresh.
+  useEffect(() => {
+    usePageStore.getState().hydrateFromURL()
+    const onPopState = () => {
+      usePageStore.getState().syncFromPopState()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   // AETHER MOBILE UI: when a page-level selection overlay (e.g. ProductsPage
   // bulk-mode) is active on mobile, hide the persistent bottom nav so the
@@ -234,6 +225,8 @@ function AppContent() {
                   </div>
                 </div>
               )}
+              {/* UX AUDIT FIX (W4): working ⌘K command palette */}
+              <CommandMenu />
               <Sidebar />
               {/* Hide the bottom nav when a mobile selection overlay is
                   active — the page renders its own MobileStickyActionBar. */}

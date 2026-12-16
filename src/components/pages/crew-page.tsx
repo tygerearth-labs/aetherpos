@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ProGate } from '@/components/shared/pro-gate'
+import { ScrollableRow } from '@/components/shared/scrollable-row'
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -338,8 +339,8 @@ function CrewManagement() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        {/* Tab bar */}
-        <div className="overflow-x-auto scrollbar-hide -mx-1 px-1">
+        {/* Tab bar — UX AUDIT FIX (S4): honest scroll affordance. */}
+        <ScrollableRow aria-label="Tab kelola crew" className="-mx-1 px-1">
           <TabsList className="inline-flex h-auto w-max gap-1 bg-transparent p-0">
             <TabsTrigger
               value="crew-list"
@@ -356,7 +357,7 @@ function CrewManagement() {
               Hak Akses
             </TabsTrigger>
           </TabsList>
-        </div>
+        </ScrollableRow>
 
         {/* Tab: Crew List */}
         <TabsContent value="crew-list" className="space-y-3">
@@ -469,7 +470,7 @@ function CrewManagement() {
                                   )
                                 })
                               ) : (
-                                <span className="text-[10px] text-slate-600">Default (POS)</span>
+                                <span className="text-[10px] text-slate-400">Default (POS)</span>
                               )}
                             </div>
                           </TableCell>
@@ -556,7 +557,7 @@ function CrewManagement() {
                 })}
               </div>
 
-              <p className="text-[10px] text-slate-600 text-center pb-1">
+              <p className="text-[10px] text-slate-400 text-center pb-1">
                 {filteredCrew.length} crew ditampilkan{search && ` dari ${crew.length} total`}
               </p>
             </>
@@ -1034,34 +1035,34 @@ function CrewAccessTab() {
           </Button>
         </div>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-3">
+        {/* Stats Row — UX AUDIT (Bento rollout): hero = Total Crew. */}
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="bento-tile px-3.5 py-3 col-span-2 lg:col-span-6">
             <div className="flex items-center gap-2 mb-1.5">
-              <div className="w-6 h-6 rounded-md bg-theme-ultra-light flex items-center justify-center">
+              <div className="w-6 h-6 rounded-md theme-bg-ultra-light flex items-center justify-center">
                 <Users className="h-3.5 w-3.5 theme-text" />
               </div>
-              <span className="text-[11px] text-slate-500 font-medium">Total Crew</span>
+              <span className="text-[11px] text-slate-400 font-medium">Total Crew</span>
             </div>
             <p className="text-xl font-bold text-white leading-none">{totalCrew}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-3">
+          <div className="bento-tile px-3.5 py-3 lg:col-span-3">
             <div className="flex items-center gap-2 mb-1.5">
               <div className="w-6 h-6 rounded-md bg-emerald-500/10 flex items-center justify-center">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
               </div>
-              <span className="text-[11px] text-slate-500 font-medium">Rata-rata Akses</span>
+              <span className="text-[11px] text-slate-400 font-medium">Rata-rata Akses</span>
             </div>
-            <p className="text-xl font-bold text-white leading-none">{avgPages}<span className="text-xs font-normal text-slate-500 ml-1">/ {AVAILABLE_PAGES.length}</span></p>
+            <p className="text-xl font-bold text-white leading-none">{avgPages}<span className="text-xs font-normal text-slate-400 ml-1">/ {AVAILABLE_PAGES.length}</span></p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-3">
+          <div className="bento-tile px-3.5 py-3 lg:col-span-3">
             <div className="flex items-center gap-2 mb-1.5">
               <div className="w-6 h-6 rounded-md bg-amber-500/10 flex items-center justify-center">
                 <Shield className="h-3.5 w-3.5 text-amber-400" />
               </div>
-              <span className="text-[11px] text-slate-500 font-medium">Cakupan</span>
+              <span className="text-[11px] text-slate-400 font-medium">Cakupan</span>
             </div>
-            <p className="text-xl font-bold text-white leading-none">{coveragePct}<span className="text-xs font-normal text-slate-500 ml-0.5">%</span></p>
+            <p className="text-xl font-bold text-white leading-none">{coveragePct}<span className="text-xs font-normal text-slate-400 ml-0.5">%</span></p>
           </div>
         </div>
 
@@ -1096,7 +1097,7 @@ function CrewAccessTab() {
                 </tr>
                 <tr className="border-b border-white/[0.06]">
                   <th className="sticky left-0 z-10 bg-[#0F172A] px-4 py-2">
-                    <span className="text-[10px] text-slate-600">Halaman</span>
+                    <span className="text-[10px] text-slate-400">Halaman</span>
                   </th>
                   {sections.map((section) => {
                     const sectionPages = AVAILABLE_PAGES.filter((p) => p.section === section)
@@ -1120,7 +1121,7 @@ function CrewAccessTab() {
                     ))
                   })}
                   <th className="px-3 py-2">
-                    <span className="text-[10px] text-slate-600">%</span>
+                    <span className="text-[10px] text-slate-400">%</span>
                   </th>
                 </tr>
               </thead>
@@ -1161,7 +1162,7 @@ function CrewAccessTab() {
                                 className={`w-7 h-7 rounded-md border transition-all inline-flex items-center justify-center ${
                                   isChecked
                                     ? 'bg-theme-subtle border-theme/30 text-theme hover:bg-theme-medium'
-                                    : 'bg-transparent border-white/[0.06] text-transparent hover:border-white/[0.12] hover:text-slate-600'
+                                    : 'bg-transparent border-white/[0.06] text-transparent hover:border-white/[0.12] hover:text-slate-400'
                                 } ${savingId ? 'pointer-events-none' : 'cursor-pointer'}`}
                               >
                                 {isChecked && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -1301,7 +1302,7 @@ function CrewAccessTab() {
         </div>
 
         {/* Footer hint */}
-        <p className="text-[10px] text-slate-600 text-center pb-1">
+        <p className="text-[10px] text-slate-400 text-center pb-1">
           Klik tombol akses untuk mengaktifkan/menonaktifkan halaman. Perubahan disimpan otomatis.
         </p>
       </div>

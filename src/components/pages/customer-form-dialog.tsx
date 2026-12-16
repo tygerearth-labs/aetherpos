@@ -29,16 +29,14 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
   const [error, setError] = useState('')
 
   useEffect(() => {
-     
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (customer) {
-       
       setName(customer.name)
       setWhatsapp(customer.whatsapp)
     } else {
       setName('')
       setWhatsapp('')
     }
-     
     setError('')
   }, [customer, open])
 
@@ -52,12 +50,12 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
     setError('')
 
     if (!name.trim()) {
-      setError('Customer name is required')
+      setError('Nama pelanggan wajib diisi')
       return
     }
 
     if (!validateWhatsapp(whatsapp)) {
-      setError('WhatsApp must start with +62 or 08')
+      setError('Nomor WhatsApp harus diawali +62 atau 08')
       return
     }
 
@@ -77,15 +75,15 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
       })
 
       if (res.ok) {
-        toast.success(isEdit ? 'Customer updated' : 'Customer created')
+        toast.success(isEdit ? 'Pelanggan diperbarui' : 'Pelanggan ditambahkan')
         onOpenChange(false)
         onSaved()
       } else {
         const data = await res.json()
-        toast.error(data.error || 'Failed to save customer')
+        toast.error(data.error || 'Gagal menyimpan pelanggan')
       }
     } catch {
-      toast.error('Failed to save customer')
+      toast.error('Gagal menyimpan pelanggan')
     } finally {
       setSaving(false)
     }
@@ -96,29 +94,29 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
       <ResponsiveDialogContent className="bg-nebula border-white/[0.06] p-4">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="text-sm font-semibold text-white">
-            {isEdit ? 'Edit Customer' : 'Add Customer'}
+            {isEdit ? 'Edit Pelanggan' : 'Tambah Pelanggan'}
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3 py-1">
           <div className="space-y-1.5">
-            <Label className="text-xs text-slate-300">Customer Name *</Label>
+            <Label className="text-xs text-slate-300">Nama Pelanggan *</Label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter customer name"
+              placeholder="Masukkan nama pelanggan"
               className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-slate-500 h-9 text-sm"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-slate-300">WhatsApp Number *</Label>
+            <Label className="text-xs text-slate-300">Nomor WhatsApp *</Label>
             <Input
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="+6281234567890"
               className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-slate-500 h-9 text-sm"
             />
-            <p className="text-[11px] text-slate-500">Must start with +62 or 08</p>
+            <p className="text-[11px] text-slate-400">Harus diawali +62 atau 08</p>
           </div>
 
           {error && (
@@ -132,7 +130,7 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
               onClick={() => onOpenChange(false)}
               className="bg-white/[0.04] border-white/[0.08] text-slate-300 hover:bg-white/[0.06] h-8 text-xs"
             >
-              Cancel
+              Batal
             </Button>
             <Button
               type="submit"
@@ -140,7 +138,7 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
               className="theme-bg hover:theme-hover text-white h-8 text-xs"
             >
               {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              {isEdit ? 'Update' : 'Create'}
+              {isEdit ? 'Simpan Perubahan' : 'Tambah'}
             </Button>
           </ResponsiveDialogFooter>
         </form>

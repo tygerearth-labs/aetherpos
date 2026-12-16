@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Loader2, Camera, AlertTriangle, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateTimeID, formatTimeID } from '@/lib/format'
 import {
   fmtQty,
   fmtSignedDelta,
@@ -156,7 +157,7 @@ export function StockOpnamePauseDialog({
           </p>
           <p className="text-sm text-muted-foreground">
             Semua progres telah tersimpan di perangkat ini.
-            {lastSavedAt && ` Terakhir disimpan ${new Date(lastSavedAt).toLocaleTimeString('id-ID')}.`}
+            {lastSavedAt && ` Terakhir disimpan ${formatTimeID(lastSavedAt)}.`}
           </p>
         </div>
 
@@ -216,7 +217,7 @@ export function StockOpnameCancelDialog({
             </div>
             {lastSavedAt && (
               <div>
-                Terakhir disimpan: {new Date(lastSavedAt).toLocaleString('id-ID')}
+                Terakhir disimpan: {formatDateTimeID(lastSavedAt)}
               </div>
             )}
           </div>

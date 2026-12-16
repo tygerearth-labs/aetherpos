@@ -107,7 +107,7 @@ export default function ProductGrid({
   if (products.length === 0) {
     return (
       <div className="col-span-full text-center py-12">
-        <Package className="h-10 w-10 text-slate-600 mx-auto mb-2" strokeWidth={1.5} />
+        <Package className="h-10 w-10 text-slate-400 mx-auto mb-2" strokeWidth={1.5} />
         <p className="text-xs text-slate-500">
           {selectedCategoryId ? 'Tidak ada produk di kategori ini' : 'Tidak ada produk ditemukan'}
         </p>

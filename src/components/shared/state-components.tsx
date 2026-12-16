@@ -8,6 +8,7 @@
 import React from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateID } from '@/lib/format'
 
 // ============================================================================
 // Loading State Components
@@ -398,7 +399,7 @@ export function NetworkErrorState({
     <ErrorState
       title='Koneksi terputus'
       message='Tidak dapat terhubung ke server. Periksa koneksi internet Anda dan coba lagi.'
-      retry={{ label: 'Coba Lagang', onClick: onRetry }}
+      retryAction={{ label: 'Coba Lagi', onClick: onRetry }}
       className={className}
       fullPage
     />
@@ -487,7 +488,7 @@ export function StaleDataIndicator({
           showWarning ? 'text-amber-400' : 'text-slate-500',
           onRefresh && 'hover:text-slate-300 cursor-pointer'
         )}
-        title={timeAgi ? `Terakhir diperbarui: ${timeAgi}` : undefined}
+        title={timeAgo ? `Terakhir diperbarui: ${timeAgo}` : undefined}
       >
         {isRefreshing ? (
           <Loader2 className="h-3 w-3 animate-spin" />
@@ -496,7 +497,7 @@ export function StaleDataIndicator({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         )}
-        {timeAgi && <span>{timeAgi}</span>}
+        {timeAgo && <span>{timeAgo}</span>}
       </button>
     )
   }
@@ -515,7 +516,7 @@ export function StaleDataIndicator({
       )}
       
       <span>
-        {timeAgi ? `Diperbarui ${timeAgi}` : 'Data mungkin tidak terbaru'}
+        {timeAgo ? `Diperbarui ${timeAgo}` : 'Data mungkin tidak terbaru'}
       </span>
 
       {onRefresh && (
@@ -560,13 +561,9 @@ function formatTimeAgo(date: Date): string {
   if (diffMin < 60) return `${diffMin} menit lalu`
   if (diffHour < 24) return `${diffHour} jam lalu`
   if (diffDay < 7) return `${diffDay} hari lalu`
-  
-  // Fallback to locale date for older dates
-  return date.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+
+  // Older dates — official formatter (W3-a)
+  return formatDateID(date)
 }
 
 // ============================================================================

@@ -411,7 +411,7 @@ export default function PlanPage() {
                         <span className="text-xs text-slate-500">{formatDuration(plan.duration)}</span>
                       )}
                       {plan.price > 0 && plan.duration > 1 && (
-                        <span className="text-[10px] text-slate-600">
+                        <span className="text-[10px] text-slate-400">
                           (~{formatCurrency(Math.round(plan.price / plan.duration))}/bulan)
                         </span>
                       )}
@@ -518,7 +518,7 @@ export default function PlanPage() {
                                 value ? (
                                   <Check className="h-4 w-4 text-emerald-400 mx-auto" />
                                 ) : (
-                                  <X className="h-3.5 w-3.5 text-slate-600 mx-auto" />
+                                  <X className="h-3.5 w-3.5 text-slate-400 mx-auto" />
                                 )
                               ) : Array.isArray(value) ? (
                                 <span className="text-[11px] text-slate-300">{value.join(', ')}</span>
@@ -577,7 +577,7 @@ export default function PlanPage() {
                             {value === undefined || value === null ? (
                               <X className="h-3 w-3 text-slate-700" />
                             ) : isBoolean ? (
-                              value ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <X className="h-3 w-3 text-slate-600" />
+                              value ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <X className="h-3 w-3 text-slate-400" />
                             ) : Array.isArray(value) ? (
                               <span className="text-[10px] text-slate-300">{value.join(', ')}</span>
                             ) : (
@@ -620,7 +620,7 @@ export default function PlanPage() {
       {!isLoading && plans.length === 0 && (
         <Card className="bg-nebula border-white/[0.06]">
           <CardContent className="p-8 text-center">
-            <Crown className="h-8 w-8 text-slate-600 mx-auto mb-3" />
+            <Crown className="h-8 w-8 text-slate-400 mx-auto mb-3" />
             <p className="text-sm text-slate-400 font-medium">Belum ada plan</p>
             <p className="text-xs text-slate-500 mt-1">Hubungi admin untuk mengatur plan langganan.</p>
           </CardContent>

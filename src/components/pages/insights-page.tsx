@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useTimezone } from '@/hooks/use-timezone'
+import { formatDateTimeID } from '@/lib/format'
 import {
   TrendingUp, TrendingDown, Minus, BarChart3, Brain,
   ShoppingCart, Users, Package, AlertTriangle,
@@ -261,7 +262,7 @@ function PeakHoursChart({ buckets }: { buckets: HourBucket[] }) {
                   style={{ width: `${Math.max(width, b.count > 0 ? 4 : 0)}%` }}
                 />
               </div>
-              <span className={`text-[10px] w-6 shrink-0 ${isPeak ? 'theme-text font-semibold' : 'text-slate-600'}`}>
+              <span className={`text-[10px] w-6 shrink-0 ${isPeak ? 'theme-text font-semibold' : 'text-slate-400'}`}>
                 {b.count}
               </span>
             </div>
@@ -312,7 +313,7 @@ export default function InsightsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <div className="w-16 h-16 rounded-2xl bg-nebula border border-white/[0.06] flex items-center justify-center">
-          <Brain className="h-7 w-7 text-slate-600" />
+          <Brain className="h-7 w-7 text-slate-400" />
         </div>
         <div className="text-center">
           <h2 className="text-sm font-semibold text-slate-300">Hanya untuk Owner</h2>
@@ -534,7 +535,7 @@ export default function InsightsPage() {
                         <div className="space-y-2">
                           {d.products.topSelling.slice(0, 5).map((p, i) => (
                             <div key={i} className="flex items-center gap-3">
-                              <span className="text-[10px] text-slate-600 w-4 font-bold">{i + 1}</span>
+                              <span className="text-[10px] text-slate-400 w-4 font-bold">{i + 1}</span>
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs text-slate-200 truncate">{p.name}</p>
                                 <p className="text-[10px] text-slate-500">{p.qty} unit · {formatRp(p.revenue)}</p>
@@ -618,8 +619,8 @@ export default function InsightsPage() {
                   </Card>
                 </div>
 
-                <p className="text-[10px] text-slate-600 text-center">
-                  Diperbarui: {new Date(data.generatedAt).toLocaleString('id-ID', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', year: 'numeric' })}
+                <p className="text-[10px] text-slate-400 text-center">
+                  Diperbarui: {formatDateTimeID(data.generatedAt)}
                 </p>
               </TabsContent>
 

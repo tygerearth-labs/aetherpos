@@ -154,7 +154,7 @@ export function MobileResultList({
                             key={col.key}
                             className="text-[11px] text-slate-500 break-words"
                           >
-                            <span className="text-slate-600">{col.label}:</span>{' '}
+                            <span className="text-slate-400">{col.label}:</span>{' '}
                             <span className="text-slate-400">{v}</span>
                           </span>
                         )
@@ -178,7 +178,7 @@ export function MobileResultList({
                         if (!v) return null
                         return (
                           <div key={col.key} className="text-[11px]">
-                            <span className="text-slate-600 font-medium">{col.label}: </span>
+                            <span className="text-slate-400 font-medium">{col.label}: </span>
                             <span className="text-slate-400 break-words whitespace-pre-wrap">
                               {v}
                             </span>

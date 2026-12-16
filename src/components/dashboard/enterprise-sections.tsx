@@ -22,7 +22,7 @@ import {
   Zap, Trophy, Crown, Medal, TrendingUp, BarChart3,
   Info, PieChart,
 } from 'lucide-react'
-import { formatCurrency, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber, formatDateShortID } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 // ════════════════════════════════════════════════════════════
@@ -512,7 +512,7 @@ export function EnterpriseBubbleChart() {
                                   {outlet.profitMargin.toFixed(1)}%
                                 </span>
                               </span>
-                              <span className="text-slate-600">
+                              <span className="text-slate-400">
                                 {revShare}% share
                               </span>
                             </div>
@@ -565,8 +565,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function TransferRow({ transfer, direction }: { transfer: TransferBrief; direction: 'inbound' | 'outbound' }) {
-  const date = new Date(transfer.createdAt)
-  const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+  const dateStr = formatDateShortID(transfer.createdAt)
 
   return (
     <div className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">

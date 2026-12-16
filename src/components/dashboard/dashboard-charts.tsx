@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { formatDateShortID } from '@/lib/format'
 
 export function HealthRing({ score, size = 'md', onClick }: { score: number; size?: 'sm' | 'md'; onClick?: () => void }) {
   const radius = size === 'sm' ? 18 : 32
@@ -97,5 +98,5 @@ export function Sparkline({ data, color = 'theme-text', height = 40 }: { data: n
 
 export function formatShortDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+  return formatDateShortID(d)
 }

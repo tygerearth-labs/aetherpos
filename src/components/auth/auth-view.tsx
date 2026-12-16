@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -25,6 +26,7 @@ import {
   Eye,
   EyeOff,
   Rocket,
+  MessageCircle,
 } from 'lucide-react'
 
 const features = [
@@ -98,7 +100,7 @@ const getPasswordStrength = (password: string) => {
 }
 
 export default function AuthView() {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [loading, setLoading] = useState(false)
 
   // Login form state
@@ -122,6 +124,19 @@ export default function AuthView() {
     setMode(mode === 'login' ? 'register' : 'login')
   }
 
+  // "Lupa password?" — open the forgot-password flow (prefill login email)
+  const goToForgot = () => {
+    setDirection(1)
+    setMode('forgot')
+    setForgotEmail(loginEmail)
+    setForgotResult(null)
+  }
+
+  const goBackToLogin = () => {
+    setDirection(-1)
+    setMode('login')
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -134,12 +149,57 @@ export default function AuthView() {
       if (result?.error) {
         toast.error(result.error)
       } else {
-        toast.success('Login successful')
+        toast.success('Login berhasil')
       }
     } catch {
-      toast.error('Login failed. Please try again.')
+      toast.error('Login gagal. Silakan coba lagi.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Forgot password form state
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotNote, setForgotNote] = useState('')
+  const [forgotLoading, setForgotLoading] = useState(false)
+  const [forgotResult, setForgotResult] = useState<{
+    waConfigured: boolean
+    waUrl: string | null
+    message: string
+  } | null>(null)
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!forgotEmail) {
+      toast.error('Email wajib diisi')
+      return
+    }
+    setForgotLoading(true)
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail, note: forgotNote || undefined }),
+      })
+      const data = await res.json()
+      if (res.ok && data?.success) {
+        // Set result first so the fallback "Buka WhatsApp" button is visible
+        // even if the automatic popup gets blocked by the browser.
+        setForgotResult({
+          waConfigured: Boolean(data.waConfigured),
+          waUrl: data.waUrl || null,
+          message: data.message || 'Permintaan terkirim.',
+        })
+        if (data.waUrl) {
+          window.open(data.waUrl, '_blank', 'noopener,noreferrer')
+        }
+      } else {
+        toast.error(data?.error || 'Gagal mengirim permintaan')
+      }
+    } catch {
+      toast.error('Gagal mengirim permintaan. Coba lagi.')
+    } finally {
+      setForgotLoading(false)
     }
   }
 
@@ -257,25 +317,25 @@ export default function AuthView() {
                 terjangkau — mulai dari kasir hingga laporan keuangan.
               </motion.p>
 
-              {/* Stats Row */}
+              {/* Stats Row — UX AUDIT FIX (S2): honest product claims instead of unverifiable metrics */}
               <motion.div
                 variants={fadeUp}
                 custom={3}
                 className="flex items-center gap-8 pt-2"
               >
                 <div>
-                  <div className="text-2xl font-bold text-white">10K+</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Transaksi/hari</div>
+                  <div className="text-2xl font-bold text-white">Offline</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Tetap jalan tanpa internet</div>
                 </div>
                 <Separator orientation="vertical" className="h-10 bg-white/[0.06]" />
                 <div>
-                  <div className="text-2xl font-bold text-white">99.9%</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Uptime</div>
+                  <div className="text-2xl font-bold text-white">Multi-Outlet</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Kelola banyak cabang</div>
                 </div>
                 <Separator orientation="vertical" className="h-10 bg-white/[0.06]" />
                 <div>
-                  <div className="text-2xl font-bold text-white">24/7</div>
-                  <div className="text-xs text-slate-500 mt-0.5">Support</div>
+                  <div className="text-2xl font-bold text-white">Ekspor</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Data milik Anda, kapan saja</div>
                 </div>
               </motion.div>
             </motion.div>
@@ -348,18 +408,20 @@ export default function AuthView() {
 
               <CardHeader className="text-center px-8 pt-8 pb-2">
                 <CardTitle className="text-xl font-bold text-white tracking-tight" style={{ fontFamily: 'var(--font-geist-sans)' }}>
-                  {mode === 'login' ? 'Selamat Datang' : 'Buat Akun Baru'}
+                  {mode === 'login' ? 'Selamat Datang' : mode === 'forgot' ? 'Lupa Password' : 'Buat Akun Baru'}
                 </CardTitle>
                 <CardDescription className="text-sm text-slate-400 mt-1.5">
                   {mode === 'login'
                     ? 'Masuk ke Mission Control Anda'
-                    : 'Daftarkan outlet baru untuk memulai'}
+                    : mode === 'forgot'
+                      ? 'Kirim permintaan reset ke webmaster via WhatsApp'
+                      : 'Daftarkan outlet baru untuk memulai'}
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="px-8 pb-8 pt-4">
-                {/* Mode Tabs */}
-                <div className="flex rounded-xl bg-white/[0.03] p-1 mb-6 border border-white/[0.05]">
+                {/* Mode Tabs (hidden on forgot-password flow) */}
+                <div className={`flex rounded-xl bg-white/[0.03] p-1 mb-6 border border-white/[0.05] ${mode === 'forgot' ? 'hidden' : ''}`}>
                   <button
                     type="button"
                     onClick={() => {
@@ -462,6 +524,16 @@ export default function AuthView() {
                         />
                       </div>
 
+                      <div className="flex justify-end -mt-1">
+                        <button
+                          type="button"
+                          onClick={goToForgot}
+                          className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors duration-200"
+                        >
+                          Lupa password?
+                        </button>
+                      </div>
+
                       <motion.div whileTap={{ scale: 0.98 }}>
                         <Button
                           type="submit"
@@ -476,6 +548,101 @@ export default function AuthView() {
                           Masuk
                         </Button>
                       </motion.div>
+                    </motion.form>
+                  ) : mode === 'forgot' ? (
+                    <motion.form
+                      key="forgot-form"
+                      custom={direction}
+                      variants={formVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      onSubmit={handleForgotPassword}
+                      className="space-y-4"
+                    >
+                      {!forgotResult ? (
+                        <>
+                          <div className="space-y-2">
+                            <Label
+                              htmlFor="forgot-email"
+                              className="text-sm font-medium text-slate-300"
+                            >
+                              Email Akun
+                            </Label>
+                            <Input
+                              id="forgot-email"
+                              type="email"
+                              placeholder="anda@email.com"
+                              value={forgotEmail}
+                              onChange={(e) => setForgotEmail(e.target.value)}
+                              required
+                              className={inputClasses}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label
+                              htmlFor="forgot-note"
+                              className="text-sm font-medium text-slate-300"
+                            >
+                              Catatan (opsional)
+                            </Label>
+                            <Textarea
+                              id="forgot-note"
+                              placeholder="Contoh: Nama outlet saya X, tolong direset sebelum buka jam 9."
+                              value={forgotNote}
+                              onChange={(e) => setForgotNote(e.target.value)}
+                              rows={3}
+                              maxLength={500}
+                              className="bg-nebula/80 border-white/[0.06] text-white placeholder:text-slate-500 text-sm rounded-lg focus-visible:ring-1 focus-visible:ring-cyan-500/50 focus-visible:border-cyan-500/30 transition-all duration-200 min-h-[72px] resize-none"
+                            />
+                          </div>
+
+                          <motion.div whileTap={{ scale: 0.98 }}>
+                            <Button
+                              type="submit"
+                              className="w-full h-11 text-sm font-semibold rounded-lg text-white aether-gradient shadow-lg shadow-cyan-500/10 transition-all duration-200 hover:shadow-xl hover:shadow-cyan-500/20 hover:scale-[1.01] active:scale-[0.99]"
+                              disabled={forgotLoading}
+                            >
+                              {forgotLoading ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              ) : (
+                                <MessageCircle className="mr-2 h-4 w-4" />
+                              )}
+                              Kirim via WhatsApp
+                            </Button>
+                          </motion.div>
+                          <p className="text-xs text-slate-500 text-center leading-relaxed">
+                            Permintaan berisi email Anda akan dikirim ke WhatsApp webmaster.
+                            Webmaster akan menghubungi Anda untuk reset password.
+                          </p>
+                        </>
+                      ) : (
+                        <div className="space-y-4 text-center py-2">
+                          <div className="mx-auto w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                            <Check className="w-6 h-6 text-emerald-400" strokeWidth={2} />
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-sm font-semibold text-white">Permintaan terkirim!</p>
+                            <p className="text-xs text-slate-400 leading-relaxed">{forgotResult.message}</p>
+                          </div>
+                          {forgotResult.waConfigured && forgotResult.waUrl && (
+                            <a
+                              href={forgotResult.waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-center w-full h-11 text-sm font-semibold rounded-lg text-white bg-[#25D366] hover:bg-[#1fbe5b] shadow-lg shadow-emerald-500/10 transition-all duration-200"
+                            >
+                              <MessageCircle className="mr-2 h-4 w-4" />
+                              Buka WhatsApp
+                            </a>
+                          )}
+                          <p className="text-xs text-slate-500 leading-relaxed">
+                            {forgotResult.waConfigured
+                              ? 'Jika WhatsApp tidak terbuka otomatis, tekan tombol di atas lalu kirim pesannya.'
+                              : 'Hubungi webmaster secara langsung untuk reset password.'}
+                          </p>
+                        </div>
+                      )}
                     </motion.form>
                   ) : (
                     <motion.form
@@ -587,9 +754,9 @@ export default function AuthView() {
                                   {check.met ? (
                                     <Check className="h-3 w-3 text-cyan-400 shrink-0" strokeWidth={2} />
                                   ) : (
-                                    <X className="h-3 w-3 text-slate-600 shrink-0" strokeWidth={2} />
+                                    <X className="h-3 w-3 text-slate-400 shrink-0" strokeWidth={2} />
                                   )}
-                                  <span className={cn('text-[11px]', check.met ? 'text-cyan-400' : 'text-slate-600')}>
+                                  <span className={cn('text-[11px]', check.met ? 'text-cyan-400' : 'text-slate-400')}>
                                     {check.label}
                                   </span>
                                 </div>
@@ -648,13 +815,15 @@ export default function AuthView() {
                   <p className="text-sm text-slate-500">
                     {mode === 'login'
                       ? 'Belum punya akun?'
-                      : 'Sudah punya akun?'}
+                      : mode === 'forgot'
+                        ? 'Sudah ingat password?'
+                        : 'Sudah punya akun?'}
                     <button
                       type="button"
-                      onClick={toggleMode}
+                      onClick={mode === 'forgot' ? goBackToLogin : toggleMode}
                       className="ml-1.5 text-sm font-medium text-cyan-400 hover:text-cyan-300 transition-colors duration-200"
                     >
-                      {mode === 'login' ? 'Daftar sekarang' : 'Masuk di sini'}
+                      {mode === 'forgot' ? 'Masuk di sini' : mode === 'login' ? 'Daftar sekarang' : 'Masuk di sini'}
                     </button>
                   </p>
                 </div>
@@ -666,7 +835,7 @@ export default function AuthView() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.5 }}
-              className="text-center text-xs text-slate-600 mt-6 hidden lg:block"
+              className="text-center text-xs text-slate-400 mt-6 hidden lg:block"
             >
               &copy; {new Date().getFullYear()} AETHER. All rights reserved.
             </motion.p>

@@ -66,7 +66,6 @@ import {
   ChevronRight,
   History,
   Lock,
-  Sparkles,
   MinusCircle,
   PlusCircle,
   Users,
@@ -74,7 +73,11 @@ import {
   Trophy,
   BarChart3,
   TrendingUp,
+  Sparkles,
+  RotateCcw,
 } from 'lucide-react'
+import { BentoCard, BentoIconChip, BentoStatText } from '@/components/shared/bento-card'
+import { EmptyState } from '@/components/shared/state-components'
 import { BulkEngineTrigger } from '@/components/bulk-engine/bulk-engine-trigger'
 import {
   Collapsible,
@@ -244,10 +247,10 @@ export default function CustomersPage() {
         setTotalPages(data.totalPages)
         if (data.stats) setStats(data.stats)
       } else {
-        toast.error('Failed to load customers')
+        toast.error('Gagal memuat pelanggan')
       }
     } catch {
-      toast.error('Failed to load customers')
+      toast.error('Gagal memuat pelanggan')
     } finally {
       setLoading(false)
     }
@@ -281,13 +284,13 @@ export default function CustomersPage() {
     try {
       const res = await fetch(`/api/customers/${deleteId}`, { method: 'DELETE' })
       if (res.ok) {
-        toast.success('Customer deleted')
+        toast.success('Pelanggan dihapus')
         fetchCustomers()
       } else {
-        toast.error('Failed to delete customer')
+        toast.error('Gagal menghapus pelanggan')
       }
     } catch {
-      toast.error('Failed to delete customer')
+      toast.error('Gagal menghapus pelanggan')
     } finally {
       setDeleting(false)
       setDeleteId(null)
@@ -305,7 +308,7 @@ export default function CustomersPage() {
         setLoyaltyLogs(data.logs || [])
       }
     } catch {
-      toast.error('Failed to load loyalty history')
+      toast.error('Gagal memuat riwayat loyalti')
     } finally {
       setLoyaltyLoading(false)
     }
@@ -329,7 +332,7 @@ export default function CustomersPage() {
         setPurchases(data.purchases || [])
       }
     } catch {
-      toast.error('Failed to load purchase history')
+      toast.error('Gagal memuat riwayat pembelian')
     } finally {
       setPurchaseLoading(false)
     }
@@ -377,10 +380,10 @@ export default function CustomersPage() {
         fetchCustomers()
       } else {
         const data = await res.json()
-        toast.error(data.error || 'Failed to adjust points')
+        toast.error(data.error || 'Gagal menyesuaikan poin')
       }
     } catch {
-      toast.error('Failed to adjust points')
+      toast.error('Gagal menyesuaikan poin')
     } finally {
       setAdjusting(false)
     }
@@ -388,60 +391,53 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-4">
-      {/* Stats Cards */}
+      {/* Stats Cards — UX AUDIT (Bento rollout): asymmetric 12-col grid, hero
+          = Total Pelanggan. */}
       {!loading && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Total Customers */}
-          <div className="rounded-lg border border-white/[0.06] bg-nebula p-4">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
+          {/* Total Customers — hero */}
+          <BentoCard className="col-span-2 lg:col-span-6">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg theme-bg-very-light border theme-border-light flex items-center justify-center shrink-0">
+              <BentoIconChip className="theme-bg-very-light theme-border-light">
                 <Users className="h-4 w-4 theme-text" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500 truncate">Total Pelanggan</p>
-                <p className="text-lg font-bold text-white leading-tight">{formatNumber(stats.total)}</p>
-              </div>
+              </BentoIconChip>
+              <BentoStatText
+                label="Total Pelanggan"
+                value={formatNumber(stats.total)}
+                sub="Semua tier"
+              />
             </div>
-          </div>
+          </BentoCard>
 
           {/* Total Loyalty Points */}
-          <div className="rounded-lg border border-white/[0.06] bg-nebula p-4">
+          <BentoCard className="lg:col-span-2">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+              <BentoIconChip className="bg-amber-500/10 border-amber-500/20">
                 <Coins className="h-4 w-4 text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500 truncate">Total Poin Loyalti</p>
-                <p className="text-lg font-bold text-white leading-tight">{formatNumber(stats.totalPoints)}</p>
-              </div>
+              </BentoIconChip>
+              <BentoStatText label="Poin Loyalti" value={formatNumber(stats.totalPoints)} />
             </div>
-          </div>
+          </BentoCard>
 
           {/* Average Spend */}
-          <div className="rounded-lg border border-white/[0.06] bg-nebula p-4">
+          <BentoCard className="lg:col-span-2">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
+              <BentoIconChip className="bg-blue-500/10 border-blue-500/20">
                 <TrendingUp className="h-4 w-4 text-blue-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500 truncate">Rata-rata Belanja</p>
-                <p className="text-lg font-bold text-white leading-tight">{formatCurrency(stats.avgSpend)}</p>
-              </div>
+              </BentoIconChip>
+              <BentoStatText label="Rata-rata Belanja" value={formatCurrency(stats.avgSpend)} />
             </div>
-          </div>
+          </BentoCard>
 
           {/* New This Month */}
-          <div className="rounded-lg border border-white/[0.06] bg-nebula p-4">
+          <BentoCard className="lg:col-span-2">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
+              <BentoIconChip className="bg-violet-500/10 border-violet-500/20">
                 <UserPlus className="h-4 w-4 text-violet-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500 truncate">Pelanggan Baru</p>
-                <p className="text-lg font-bold text-white leading-tight">{formatNumber(stats.newThisMonth)}</p>
-              </div>
+              </BentoIconChip>
+              <BentoStatText label="Pelanggan Baru" value={formatNumber(stats.newThisMonth)} sub="Bulan ini" />
             </div>
-          </div>
+          </BentoCard>
         </div>
       )}
 
@@ -633,19 +629,19 @@ export default function CustomersPage() {
           ))}
         </div>
       ) : customers.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.06] bg-nebula/50 p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mx-auto mb-4">
-            <Users className="h-7 w-7 text-slate-600" />
-          </div>
-          <h3 className="text-sm font-bold text-white mb-1">Belum Ada Pelanggan</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed mb-4">
-            Mulai tambahkan pelanggan untuk mengaktifkan program loyalti, tracking pembelian, dan analitik pelanggan.
-          </p>
-          <Button onClick={handleAdd} variant="outline" className="theme-bg hover:theme-hover text-white border-transparent h-8 text-xs gap-1.5">
-            <UserPlus className="h-3.5 w-3.5" />
-            Tambah Pelanggan Pertama
-          </Button>
-        </div>
+        // UX AUDIT FIX (W1): search miss ≠ empty database — different message
+        // and action for each case.
+        <EmptyState
+          icon={<Users className="h-10 w-10" />}
+          title={search ? 'Tidak ada pelanggan yang cocok' : 'Belum Ada Pelanggan'}
+          description={search
+            ? `Tidak ditemukan pelanggan untuk pencarian "${search}". Coba kata kunci lain.`
+            : 'Mulai tambahkan pelanggan untuk mengaktifkan program loyalti, tracking pembelian, dan analitik pelanggan.'}
+          primaryAction={search
+            ? { label: 'Reset Pencarian', onClick: () => setSearch(''), icon: <RotateCcw className="h-4 w-4" /> }
+            : { label: 'Tambah Pelanggan Pertama', onClick: handleAdd, icon: <UserPlus className="h-4 w-4" /> }}
+          className="rounded-2xl border border-white/[0.06] bg-nebula/60"
+        />
       ) : (
         <div className="space-y-2">
           {/* Mobile card view */}
@@ -726,12 +722,12 @@ export default function CustomersPage() {
             <Table>
               <TableHeader>
                 <TableRow className="border-white/[0.06] hover:bg-transparent">
-                  <TableHead className="text-slate-500 text-[11px] font-medium">Name</TableHead>
+                  <TableHead className="text-slate-500 text-[11px] font-medium">Nama</TableHead>
                   <TableHead className="text-slate-500 text-[11px] font-medium hidden sm:table-cell">WhatsApp</TableHead>
                   <TableHead className="text-slate-500 text-[11px] font-medium">Tier</TableHead>
-                  <TableHead className="text-slate-500 text-[11px] font-medium text-right">Total Spend</TableHead>
-                  <TableHead className="text-slate-500 text-[11px] font-medium text-center">Points</TableHead>
-                  <TableHead className="text-slate-500 text-[11px] font-medium text-right w-[140px]">Actions</TableHead>
+                  <TableHead className="text-slate-500 text-[11px] font-medium text-right">Total Belanja</TableHead>
+                  <TableHead className="text-slate-500 text-[11px] font-medium text-center">Poin</TableHead>
+                  <TableHead className="text-slate-500 text-[11px] font-medium text-right w-[140px]">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -863,11 +859,11 @@ export default function CustomersPage() {
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Total Spend</span>
+                  <span className="text-xs text-slate-500">Total Belanja</span>
                   <span className="text-xs font-semibold text-slate-200">{formatCurrency(loyaltyCustomer.totalSpend)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Current Points</span>
+                  <span className="text-xs text-slate-500">Poin Saat Ini</span>
                   <Badge className="bg-amber-500/20 border-amber-500/30 text-amber-400 text-[10px]">
                     {formatNumber(loyaltyCustomer.points)} pts
                   </Badge>
@@ -881,8 +877,10 @@ export default function CustomersPage() {
                     return (
                       <div className="pt-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-[11px] text-slate-500">Loyalty Progress</span>
-                          <span className="text-[11px] text-amber-400 font-medium">Max tier reached! 🎉</span>
+                          <span className="text-[11px] text-slate-500">Progres Loyalti</span>
+                          <span className="text-[11px] text-amber-400 font-medium inline-flex items-center gap-1">
+                            <Sparkles className="h-3 w-3" /> Tier tertinggi tercapai!
+                          </span>
                         </div>
                         <Progress value={100} className="h-1.5 bg-white/[0.06] [&>div]:bg-amber-400" />
                       </div>
@@ -892,7 +890,7 @@ export default function CustomersPage() {
                     return (
                       <div className="pt-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-[11px] text-slate-500">Loyalty Progress</span>
+                          <span className="text-[11px] text-slate-500">Progres Loyalti</span>
                           <span className="text-[11px] text-blue-400 font-medium">First purchase to unlock Regular</span>
                         </div>
                         <Progress value={0} className="h-1.5 bg-white/[0.06] [&>div]:bg-blue-400" />
@@ -902,7 +900,7 @@ export default function CustomersPage() {
                   return (
                     <div className="pt-1">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[11px] text-slate-500">Loyalty Progress</span>
+                        <span className="text-[11px] text-slate-500">Progres Loyalti</span>
                         <span className="text-[11px] text-blue-400 font-medium">
                           {formatCurrency(loyaltyCustomer.totalSpend)} / {formatCurrency(nextTier.target)} ke {nextTier.label}
                         </span>
@@ -994,11 +992,11 @@ export default function CustomersPage() {
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Total Spend</span>
+                  <span className="text-xs text-slate-500">Total Belanja</span>
                   <span className="text-xs font-semibold text-slate-200">{formatCurrency(purchaseCustomer.totalSpend)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Points</span>
+                  <span className="text-xs text-slate-500">Poin</span>
                   <Badge className="bg-amber-500/10 border-amber-500/20 text-amber-400 text-[10px]">
                     {formatNumber(purchaseCustomer.points)} pts
                   </Badge>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
-import { formatCurrency, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber, formatDateID, formatTimeID } from '@/lib/format'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,6 +19,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { EmptyState } from '@/components/shared/state-components'
 import {
   Building2,
   TrendingUp,
@@ -147,24 +148,37 @@ function StatCard({
   value,
   sub,
   color,
+  span,
+  hero = false,
 }: {
   icon: React.ReactNode
   label: string
   value: string
   sub?: string
   color: string
+  /** Grid span classes, e.g. "col-span-2 lg:col-span-6" (bento). */
+  span?: string
+  /** Hero mode: bigger value text (bento asymmetry). */
+  hero?: boolean
 }) {
   return (
-    <Card className="bg-nebula border-white/[0.06]">
+    <Card
+      className={cn(
+        'bg-nebula border-white/[0.06]',
+        // Bento: tile look when placed on the 12-col canvas
+        span && 'bento-tile',
+        span,
+      )}
+    >
       <CardContent className="p-3 sm:p-4">
         <div className="flex items-center gap-3">
           <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0', color)}>
             {icon}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] sm:text-[11px] text-slate-500 uppercase tracking-wider font-medium truncate">{label}</p>
-            <p className="text-sm sm:text-base font-bold text-white truncate">{value}</p>
-            {sub && <p className="text-[10px] text-slate-500 truncate">{sub}</p>}
+            <p className="text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider font-medium truncate">{label}</p>
+            <p className={cn('font-bold text-white truncate', hero ? 'text-xl sm:text-2xl tracking-tight' : 'text-sm sm:text-base')}>{value}</p>
+            {sub && <p className="text-[10px] text-slate-400 truncate">{sub}</p>}
           </div>
         </div>
       </CardContent>
@@ -268,7 +282,7 @@ function CreateGroupDialog({
               placeholder="Contoh: RNB Coffee Group"
               required
               minLength={2}
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
 
@@ -415,7 +429,7 @@ function AddOutletDialog({
                     placeholder="Contoh: RNB Kopi Kelapa Gading"
                     required
                     minLength={2}
-                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                   />
                 </div>
                 <div className="space-y-1">
@@ -424,7 +438,7 @@ function AddOutletDialog({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Jl. Contoh No. 123"
-                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                   />
                 </div>
                 <div className="space-y-1">
@@ -433,7 +447,7 @@ function AddOutletDialog({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="08xxxxxxxxxx"
-                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -457,7 +471,7 @@ function AddOutletDialog({
                     placeholder="Nama lengkap pemilik"
                     required
                     minLength={2}
-                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                   />
                 </div>
                 <div className="space-y-1">
@@ -468,7 +482,7 @@ function AddOutletDialog({
                     onChange={(e) => setOwnerEmail(e.target.value)}
                     placeholder="owner@outlet.com"
                     required
-                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                    className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -481,7 +495,7 @@ function AddOutletDialog({
                       placeholder="Min. 8 karakter"
                       required
                       minLength={8}
-                      className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+                      className="h-8 text-xs bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
                     />
                   </div>
                   <div className="space-y-1">
@@ -494,7 +508,7 @@ function AddOutletDialog({
                       required
                       minLength={8}
                       className={cn(
-                        'h-8 text-xs bg-white/[0.04] border text-white placeholder:text-slate-600',
+                        'h-8 text-xs bg-white/[0.04] border text-white placeholder:text-slate-400',
                         confirmPassword && confirmPassword !== ownerPassword
                           ? 'border-red-500/50 focus-visible:ring-red-500/30'
                           : 'border-white/[0.06]'
@@ -804,7 +818,7 @@ function OutletDetailDialog({
                     tab === 'crew' ? 'Cari crew...' :
                     'Cari produk...'
                   }
-                  className="h-7 pl-7 pr-2 text-[11px] bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600 w-40 sm:w-48"
+                  className="h-7 pl-7 pr-2 text-[11px] bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400 w-40 sm:w-48"
                 />
               </div>
             </div>
@@ -967,7 +981,7 @@ function CrewListContent({
       {/* Crew list */}
       {crewList.length === 0 && !owner ? (
         <div className="py-12 text-center">
-          <ShieldCheck className="h-8 w-8 text-slate-600 mx-auto mb-2" />
+          <ShieldCheck className="h-8 w-8 text-slate-400 mx-auto mb-2" />
           <p className="text-xs text-slate-500">Belum ada crew di outlet ini</p>
         </div>
       ) : crewList.length === 0 ? (
@@ -1015,12 +1029,12 @@ function CrewListContent({
                   </button>
                 </div>
                 )}
-                <div className="flex items-center gap-1 text-[9px] text-slate-600">
+                <div className="flex items-center gap-1 text-[9px] text-slate-400">
                   <Calendar className="h-2.5 w-2.5" />
-                  {new Date(c.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {formatDateID(c.createdAt)}
                 </div>
                 {c._count && (
-                  <span className="text-[9px] text-slate-600">{c._count.transactions} transaksi</span>
+                  <span className="text-[9px] text-slate-400">{c._count.transactions} transaksi</span>
                 )}
               </div>
             </div>
@@ -1083,7 +1097,7 @@ function AddCrewDialog({
               onChange={(e) => setName(e.target.value)}
               placeholder="Nama lengkap"
               required
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="space-y-1.5">
@@ -1094,7 +1108,7 @@ function AddCrewDialog({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@contoh.com"
               required
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="space-y-1.5">
@@ -1106,7 +1120,7 @@ function AddCrewDialog({
               placeholder="Min. 8 karakter"
               required
               minLength={8}
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-2">
@@ -1169,7 +1183,7 @@ function EditCrewDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="space-y-1.5">
@@ -1179,12 +1193,12 @@ function EditCrewDialog({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="space-y-1.5">
             <label className="text-[11px] font-medium text-slate-400">
-              Password <span className="text-slate-600 font-normal">(kosongkan jika tidak diubah)</span>
+              Password <span className="text-slate-400 font-normal">(kosongkan jika tidak diubah)</span>
             </label>
             <Input
               type="password"
@@ -1192,7 +1206,7 @@ function EditCrewDialog({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 karakter"
               minLength={password ? 8 : 0}
-              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-600"
+              className="h-9 text-sm bg-white/[0.04] border-white/[0.06] text-white placeholder:text-slate-400"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-2">
@@ -1282,7 +1296,7 @@ function TransactionsList({ data }: { data: TransactionRow[] }) {
             <div className="flex items-center gap-2 text-[10px] text-slate-500">
               <span>{tx.user?.name || '-'}</span>
               {tx.customer && <span>• {tx.customer.name}</span>}
-              <span>• {new Date(tx.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+              <span>• {formatTimeID(tx.createdAt)}</span>
             </div>
           </div>
           <p className="text-xs font-bold text-emerald-400 shrink-0">{formatCurrency(tx.total)}</p>
@@ -1461,10 +1475,12 @@ export default function MultiOutletTerminalPage() {
           <Skeleton className="h-7 w-52 bg-white/[0.04]" />
           <Skeleton className="h-3.5 w-64 bg-white/[0.04]" />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 bg-nebula rounded-xl" />
-          ))}
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
+          <Skeleton className="h-24 bg-nebula rounded-2xl col-span-2 lg:col-span-6" />
+          <Skeleton className="h-24 bg-nebula rounded-2xl lg:col-span-2" />
+          <Skeleton className="h-24 bg-nebula rounded-2xl lg:col-span-2" />
+          <Skeleton className="h-24 bg-nebula rounded-2xl lg:col-span-1" />
+          <Skeleton className="h-24 bg-nebula rounded-2xl lg:col-span-1" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -1494,7 +1510,7 @@ export default function MultiOutletTerminalPage() {
         <motion.div variants={itemVariants}>
           <Card className="bg-nebula border-white/[0.06]">
             <CardContent className="py-16 text-center">
-              <Building2 className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+              <Building2 className="h-12 w-12 text-slate-400 mx-auto mb-4" />
               <p className="text-sm text-slate-400 font-medium">Belum ada grup outlet</p>
               <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed mb-6">
                 Hubungkan outlet Anda ke sebuah grup untuk mengelola beberapa cabang dari satu dashboard.
@@ -1568,39 +1584,46 @@ export default function MultiOutletTerminalPage() {
         </div>
       </motion.div>
 
-      {/* Summary Cards - 5 cards */}
-      <motion.div variants={itemVariants} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {/* Summary Cards — UX AUDIT (Bento rollout): hero = Total Pendapatan,
+          secondary tiles compact on a 12-col canvas. */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-12 gap-3">
         <StatCard
           icon={<Banknote className="h-4 w-4 text-emerald-400" />}
           label="Total Pendapatan"
           value={formatCurrency(totals?.totalRevenue ?? 0)}
           sub={dateFilterConfig[dateFilter].label}
           color="bg-emerald-500/10"
+          span="col-span-2 lg:col-span-6"
+          hero
         />
         <StatCard
           icon={<Receipt className="h-4 w-4 text-sky-400" />}
-          label="Total Transaksi"
+          label="Transaksi"
           value={formatNumber(totals?.totalTransactions ?? 0)}
           color="bg-sky-500/10"
+          span="lg:col-span-2"
         />
         <StatCard
           icon={<Users className="h-4 w-4 text-violet-400" />}
-          label="Total Customer"
+          label="Customer"
           value={formatNumber(totals?.totalCustomers ?? 0)}
-          sub="Akumulasi semua outlet"
+          sub="Semua outlet"
           color="bg-violet-500/10"
+          span="lg:col-span-2"
         />
         <StatCard
           icon={<Package className="h-4 w-4 text-amber-400" />}
-          label="Total Produk"
+          label="Produk"
           value={formatNumber(totals?.totalProducts ?? 0)}
           color="bg-amber-500/10"
+          span="lg:col-span-1"
         />
         <StatCard
           icon={<Store className="h-4 w-4 text-rose-400" />}
-          label="Total Outlet"
+          label="Outlet"
           value={formatNumber(outlets.length)}
           color="bg-rose-500/10"
+          span="lg:col-span-1"
         />
       </motion.div>
 
@@ -1637,12 +1660,18 @@ export default function MultiOutletTerminalPage() {
         </div>
 
         {outlets.length === 0 ? (
-          <Card className="bg-nebula border-white/[0.06]">
-            <CardContent className="py-12 text-center">
-              <Store className="h-8 w-8 text-slate-600 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">Tidak ada data outlet</p>
-            </CardContent>
-          </Card>
+          // UX AUDIT FIX (W1): empty outlet list gets the create CTA for owners.
+          <EmptyState
+            icon={<Store className="h-10 w-10" />}
+            title="Belum ada outlet"
+            description={isOwner
+              ? 'Tambahkan outlet pertama untuk mulai memantau performa setiap cabang.'
+              : 'Hubungi pemilik akun untuk menambahkan outlet ke grup.'}
+            primaryAction={isOwner
+              ? { label: 'Tambah Outlet', onClick: () => setAddOutletOpen(true), icon: <Plus className="h-4 w-4" /> }
+              : undefined}
+            className="rounded-2xl"
+          />
         ) : (
           <div className="relative">
             <div
@@ -1684,7 +1713,7 @@ export default function MultiOutletTerminalPage() {
                             )}
                           </div>
                           <div className="flex items-center gap-1 mt-0.5">
-                            <UserCircle className="h-3 w-3 text-slate-600" />
+                            <UserCircle className="h-3 w-3 text-slate-400" />
                             <p className="text-[10px] text-slate-500 truncate">{outlet.managerName}</p>
                           </div>
                         </div>
@@ -1694,13 +1723,13 @@ export default function MultiOutletTerminalPage() {
                         {isOwner && !outlet.isMain && (
                           <button
                             onClick={(e) => { e.stopPropagation(); setDeleteOutlet(outlet) }}
-                            className="h-6 w-6 rounded-md flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                            className="h-6 w-6 rounded-md flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                             title="Hapus outlet"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
                         )}
-                        <Eye className="h-3.5 w-3.5 text-slate-600 group-hover:text-slate-400 transition-colors" />
+                        <Eye className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-400 transition-colors" />
                       </div>
                     </div>
 

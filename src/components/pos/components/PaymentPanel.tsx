@@ -343,7 +343,7 @@ export function PaymentPanel({
                   onChange={(e) => onPaidAmountChange(e.target.value)}
                   placeholder="0"
                   className={cn(
-                    'h-12 text-base font-bold bg-white/[0.03] border-white/[0.08] text-white placeholder:text-slate-600 rounded-xl text-right pr-14 tabular-nums',
+                    'h-12 text-base font-bold bg-white/[0.03] border-white/[0.08] text-white placeholder:text-slate-400 rounded-xl text-right pr-14 tabular-nums',
                     paidNum > 0 && paidNum < total && total > 0
                       ? 'border-amber-500/30 focus:border-amber-500/50'
                       : ''

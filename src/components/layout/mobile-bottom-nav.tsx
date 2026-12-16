@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { usePageStore, type PageType } from '@/hooks/use-page-store'
+import { useNavPermissions } from '@/hooks/use-nav-permissions'
 import { usePlan } from '@/hooks/use-plan'
 import { useSession } from 'next-auth/react'
 import { getPlanLabel, getPlanBadgeClass } from '@/lib/config/plan-config'
@@ -94,61 +95,19 @@ export default function MobileBottomNav() {
   const { plan, isSuspended, features, isLoading: planLoading } = usePlan()
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
-  const [hasOutletGroup, setHasOutletGroup] = useState(false)
-  const [hasInventoryItems, setHasInventoryItems] = useState<boolean | null>(null)
   const isOwner = session?.user?.role === 'OWNER'
 
-  // ---- Outlet group check ----
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/outlet-group')
-        if (res.ok) {
-          const data = await res.json()
-          if (!cancelled) setHasOutletGroup(!!data.hasGroup || !!data.group)
-        }
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
-
-  // ---- Inventory items check (for Stock Opname visibility) ----
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/inventory/items?limit=1')
-        if (res.ok) {
-          const data = await res.json()
-          if (!cancelled) setHasInventoryItems(Array.isArray(data.items) && data.items.length > 0)
-        }
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
-
-  // ---- Crew permission-based access ----
-  const [allowedPages, setAllowedPages] = useState<Set<string> | null>(null)
-
-  useEffect(() => {
-    if (isOwner) return
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/settings/permissions/my')
-        if (res.ok) {
-          const data = await res.json()
-          if (!cancelled) setAllowedPages(new Set((data.pages as string).split(',').filter(Boolean)))
-        } else {
-          if (!cancelled) setAllowedPages(new Set(['pos']))
-        }
-      } catch {
-        if (!cancelled) setAllowedPages(new Set(['pos']))
-      }
-    })()
-    return () => { cancelled = true }
-  }, [isOwner])
+  // UX AUDIT FIX (S5): shared probe — no more duplicate fetches per device
+  // (mirrors sidebar). Failures logged + safe defaults (C2-2).
+  const {
+    allowedPages: allowedPagesList,
+    hasOutletGroup,
+    hasInventoryItems,
+  } = useNavPermissions()
+  const allowedPages = useMemo(
+    () => (allowedPagesList ? new Set(allowedPagesList) : null),
+    [allowedPagesList],
+  )
 
   const hasAccess = (page?: PageType): boolean => {
     if (!page) return true
@@ -206,6 +165,8 @@ export default function MobileBottomNav() {
                 <button
                   key={tab.page}
                   onClick={() => handleNav(tab.page)}
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={tab.label}
                   className={`relative flex flex-col items-center gap-0.5 min-w-[56px] py-1 px-2 rounded-xl transition-all duration-200 active:scale-95 ${
                     active
                       ? 'text-white'
@@ -224,7 +185,7 @@ export default function MobileBottomNav() {
                     {tab.icon}
                   </span>
                   <span className={`text-[10px] font-medium leading-tight transition-colors ${
-                    active ? 'text-white' : 'text-slate-600'
+                    active ? 'text-white' : 'text-slate-400'
                   }`}>
                     {tab.label}
                   </span>
@@ -250,7 +211,7 @@ export default function MobileBottomNav() {
               )}
               <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={1.5} />
               <span className={`text-[10px] font-medium leading-tight transition-colors ${
-                isMoreActive ? 'text-white' : 'text-slate-600'
+                isMoreActive ? 'text-white' : 'text-slate-400'
               }`}>
                 Lainnya
               </span>
@@ -313,7 +274,7 @@ export default function MobileBottomNav() {
               if (sectionItems.length === 0) return null
               return (
                 <div key={section}>
-                  <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-[0.12em] mb-1.5 px-1">
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.12em] mb-1.5 px-1">
                     {section}
                   </p>
                   <div className="space-y-0.5">
@@ -323,6 +284,7 @@ export default function MobileBottomNav() {
                         <button
                           key={item.page || item.label}
                           onClick={() => !locked && (item.action ? item.action() : item.page && handleNav(item.page))}
+                          aria-current={item.page && isActive(item.page) ? 'page' : undefined}
                           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 ${
                             locked
                               ? 'opacity-30 cursor-not-allowed pointer-events-none'
@@ -335,7 +297,7 @@ export default function MobileBottomNav() {
                         >
                           <span className={`shrink-0 ${
                             locked
-                              ? 'text-slate-600'
+                              ? 'text-slate-400'
                               : item.page && isActive(item.page)
                                 ? 'text-white'
                                 : item.danger
@@ -346,7 +308,7 @@ export default function MobileBottomNav() {
                           </span>
                           <span className="text-sm font-medium flex-1">{item.label}</span>
                           {locked && (
-                            <Lock className="h-3.5 w-3.5 shrink-0 text-slate-600" />
+                            <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                           )}
                           {!locked && item.page && isActive(item.page) && (
                             <motion.div
@@ -363,14 +325,14 @@ export default function MobileBottomNav() {
               )
             })}
 
-            {/* Sign Out */}
+            {/* Keluar (UX AUDIT FIX W2) */}
             <div className="pt-2 border-t border-white/[0.04]">
               <button
                 onClick={handleSignOut}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-red-400 hover:bg-red-500/[0.04] transition-all duration-200"
               >
                 <LogOut className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} />
-                <span className="text-sm font-medium">Sign Out</span>
+                <span className="text-sm font-medium">Keluar</span>
               </button>
             </div>
           </div>

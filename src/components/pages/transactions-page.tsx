@@ -3,8 +3,11 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
-import { formatCurrency, formatDate } from '@/lib/format'
+import { formatCurrency, formatDate, formatDateTimeID } from '@/lib/format'
 import { usePlan } from '@/hooks/use-plan'
+import { usePageStore } from '@/hooks/use-page-store'
+import { BentoCard } from '@/components/shared/bento-card'
+import { EmptyState } from '@/components/shared/state-components'
 import { ProGate } from '@/components/shared/pro-gate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -73,6 +76,8 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  XCircle,
+  User,
 } from 'lucide-react'
 
 interface TransactionItem {
@@ -169,6 +174,7 @@ export default function TransactionsPage() {
   const { data: session } = useSession()
   const isOwner = session?.user?.role === 'OWNER'
   const { plan } = usePlan()
+  const { setCurrentPage } = usePageStore()
   const isPro = plan?.type === 'pro' || plan?.type === 'enterprise'
 
   // Active tab
@@ -357,10 +363,10 @@ export default function TransactionsPage() {
           }
         }
       } else {
-        toast.error('Failed to load transactions')
+        toast.error('Gagal memuat transaksi')
       }
     } catch {
-      toast.error('Failed to load transactions')
+      toast.error('Gagal memuat transaksi')
     } finally {
       setLoading(false)
     }
@@ -402,7 +408,7 @@ export default function TransactionsPage() {
         setDetailCashierName(data.user?.name || null)
       }
     } catch {
-      toast.error('Failed to load transaction detail')
+      toast.error('Gagal memuat detail transaksi')
     } finally {
       setDetailLoading(false)
     }
@@ -618,83 +624,88 @@ export default function TransactionsPage() {
       ) : summary ? (
         <div className="space-y-4">
           {/* Today's Summary Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* Total Revenue */}
-            <Card className="bg-nebula border-white/[0.06] rounded-xl overflow-hidden relative">
+          {/* UX AUDIT (Bento rollout): asymmetric hero tile — Total Pendapatan
+              is the decision-driving metric, so it spans half the grid on
+              desktop instead of sitting equal to three secondary numbers. */}
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
+            {/* Total Revenue — hero */}
+            <BentoCard className="col-span-2 lg:col-span-6 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl theme-gradient-subtle rounded-bl-full" />
-              <CardContent className="p-4">
+              <div className="relative">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-8 h-8 rounded-lg theme-bg-very-light flex items-center justify-center">
                     <TrendingUp className="h-4 w-4 theme-text" />
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Total Pendapatan</span>
+                  <span className="text-[11px] text-slate-400 font-medium">Total Pendapatan</span>
                 </div>
-                <p className="text-xl lg:text-2xl font-bold theme-text tracking-tight">
+                <p className="text-2xl lg:text-3xl font-bold theme-text tracking-tight">
                   {formatCurrency(summary.totalRevenue)}
                 </p>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[10px] text-slate-400 mt-1">
                   {dateFrom && dateTo && dateFrom === dateTo ? 'Hari ini' : `${dateFrom || '...'} — ${dateTo || '...'}`}
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </BentoCard>
 
-            {/* Total Transactions */}
-            <Card className="bg-nebula border-white/[0.06] rounded-xl overflow-hidden relative">
+            {/* Total Transactions — vertical stack so currency values never
+                truncate on 2-span tiles */}
+            <BentoCard className="relative overflow-hidden lg:col-span-2">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-sky-500/10 to-transparent rounded-bl-full" />
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center">
-                    <Receipt className="h-4 w-4 text-sky-400" />
+              <div className="relative space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center">
+                    <Receipt className="h-3.5 w-3.5 text-sky-400" />
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Transaksi</span>
+                  <span className="text-[11px] text-slate-400 font-medium">Transaksi</span>
                 </div>
                 <p className="text-xl lg:text-2xl font-bold text-white tracking-tight">
                   {summary.totalTransactions}
                 </p>
-                <p className="text-[10px] text-slate-500 mt-1">Non-void</p>
-              </CardContent>
-            </Card>
+                <p className="text-[10px] text-slate-400">Non-void</p>
+              </div>
+            </BentoCard>
 
             {/* Average Transaction */}
-            <Card className="bg-nebula border-white/[0.06] rounded-xl overflow-hidden relative">
+            <BentoCard className="relative overflow-hidden lg:col-span-2">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-violet-500/10 to-transparent rounded-bl-full" />
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                    <BarChart3 className="h-4 w-4 text-violet-400" />
+              <div className="relative space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-violet-500/10 flex items-center justify-center">
+                    <BarChart3 className="h-3.5 w-3.5 text-violet-400" />
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Rata-rata</span>
+                  <span className="text-[11px] text-slate-400 font-medium">Rata-rata</span>
                 </div>
                 <p className="text-xl lg:text-2xl font-bold text-white tracking-tight">
                   {formatCurrency(summary.avgTransaction)}
                 </p>
-                <p className="text-[10px] text-slate-500 mt-1">Per transaksi</p>
-              </CardContent>
-            </Card>
+                <p className="text-[10px] text-slate-400">Per transaksi</p>
+              </div>
+            </BentoCard>
 
             {/* Total Items Sold */}
-            <Card className="bg-nebula border-white/[0.06] rounded-xl overflow-hidden relative">
+            <BentoCard className="relative overflow-hidden lg:col-span-2">
               <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-amber-500/10 to-transparent rounded-bl-full" />
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                    <ShoppingBag className="h-4 w-4 text-amber-400" />
+              <div className="relative space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                    <ShoppingBag className="h-3.5 w-3.5 text-amber-400" />
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Item Terjual</span>
+                  <span className="text-[11px] text-slate-400 font-medium">Item Terjual</span>
                 </div>
                 <p className="text-xl lg:text-2xl font-bold text-white tracking-tight">
                   {summary.totalItemsSold}
                 </p>
-                <p className="text-[10px] text-slate-500 mt-1">Total unit</p>
-              </CardContent>
-            </Card>
+                <p className="text-[10px] text-slate-400">Total unit</p>
+              </div>
+            </BentoCard>
           </div>
 
-          {/* Brutto / Netto / Diskon Summary */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* Brutto / Diskon / Netto / PPN — was grid-cols-3 (an orphan wrapped
+              to a second row); now 4-up on desktop, 2-up on mobile. */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Brutto */}
-            <div className="bg-nebula border border-white/[0.06] rounded-xl p-3.5">
-              <span className="text-[10px] text-slate-500 font-medium">Brutto</span>
+            <div className="bento-tile p-3.5">
+              <span className="text-[10px] text-slate-400 font-medium">Brutto</span>
               <p className="text-base font-bold text-white tracking-tight mt-1">
                 {formatCurrency(summary.totalBrutto)}
               </p>
@@ -707,7 +718,7 @@ export default function TransactionsPage() {
             </div>
 
             {/* Diskon */}
-            <div className="bg-nebula border border-white/[0.06] rounded-xl p-3.5">
+            <div className="bento-tile p-3.5">
               <span className="text-[10px] text-red-400/70 font-medium">Diskon</span>
               <p className="text-base font-bold text-red-400 tracking-tight mt-1">
                 - {formatCurrency(summary.totalDiscount)}
@@ -721,7 +732,7 @@ export default function TransactionsPage() {
             </div>
 
             {/* Netto */}
-            <div className="bg-nebula border border-white/[0.06] rounded-xl p-3.5">
+            <div className="bento-tile p-3.5">
               <span className="text-[10px] theme-text-medium font-medium">Netto</span>
               <p className="text-base font-bold theme-text tracking-tight mt-1">
                 {formatCurrency(summary.totalRevenue)}
@@ -735,7 +746,7 @@ export default function TransactionsPage() {
             </div>
 
             {/* PPN */}
-            <div className="bg-nebula border border-white/[0.06] rounded-xl p-3.5">
+            <div className="bento-tile p-3.5">
               <span className="text-[10px] text-sky-400/70 font-medium">PPN</span>
               <p className="text-base font-bold text-sky-400 tracking-tight mt-1">
                 {summary.totalTax > 0 ? `+ ${formatCurrency(summary.totalTax)}` : 'Rp 0'}
@@ -823,7 +834,7 @@ export default function TransactionsPage() {
                               style={{ height: `${Math.max(height, h.count > 0 ? 4 : 2)}%` }}
                             />
                           </div>
-                          <span className="text-[8px] text-slate-600">{h.hour}</span>
+                          <span className="text-[8px] text-slate-400">{h.hour}</span>
                         </div>
                       )
                     })}
@@ -933,9 +944,9 @@ export default function TransactionsPage() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center">
-                    <BarChart3 className="h-4 w-4 text-slate-600" />
+                    <BarChart3 className="h-4 w-4 text-slate-400" />
                   </div>
-                  <span className="text-[11px] text-slate-600 font-medium">—</span>
+                  <span className="text-[11px] text-slate-400 font-medium">—</span>
                 </div>
                 <p className="text-lg font-bold text-slate-700">Rp 0</p>
               </CardContent>
@@ -1049,9 +1060,9 @@ export default function TransactionsPage() {
               </SelectTrigger>
               <SelectContent className="bg-white/[0.04] border-white/[0.08]">
                 <SelectItem value="__all__" className="text-slate-200 focus:bg-white/[0.06] text-xs">Semua Metode</SelectItem>
-                <SelectItem value="CASH" className="text-slate-200 focus:bg-white/[0.06] text-xs">💵 CASH</SelectItem>
-                <SelectItem value="QRIS" className="text-slate-200 focus:bg-white/[0.06] text-xs">📱 QRIS</SelectItem>
-                <SelectItem value="DEBIT" className="text-slate-200 focus:bg-white/[0.06] text-xs">💳 DEBIT</SelectItem>
+                <SelectItem value="CASH" className="text-slate-200 focus:bg-white/[0.06] text-xs"><span className="inline-flex items-center gap-1.5"><Banknote className="h-3 w-3" />CASH</span></SelectItem>
+                <SelectItem value="QRIS" className="text-slate-200 focus:bg-white/[0.06] text-xs"><span className="inline-flex items-center gap-1.5"><QrCode className="h-3 w-3" />QRIS</span></SelectItem>
+                <SelectItem value="DEBIT" className="text-slate-200 focus:bg-white/[0.06] text-xs"><span className="inline-flex items-center gap-1.5"><CreditCard className="h-3 w-3" />DEBIT</span></SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -1064,8 +1075,8 @@ export default function TransactionsPage() {
             </SelectTrigger>
             <SelectContent className="bg-white/[0.04] border-white/[0.08]">
               <SelectItem value="__all__" className="text-slate-200 focus:bg-white/[0.06] text-xs">Semua</SelectItem>
-              <SelectItem value="active" className="text-slate-200 focus:bg-white/[0.06] text-xs">✅ Aktif</SelectItem>
-              <SelectItem value="void" className="text-slate-200 focus:bg-white/[0.06] text-xs">❌ Void</SelectItem>
+              <SelectItem value="active" className="text-slate-200 focus:bg-white/[0.06] text-xs"><span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" />Aktif</span></SelectItem>
+              <SelectItem value="void" className="text-slate-200 focus:bg-white/[0.06] text-xs"><span className="inline-flex items-center gap-1.5"><XCircle className="h-3 w-3" />Void</span></SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -1076,27 +1087,27 @@ export default function TransactionsPage() {
         <div className="flex flex-wrap gap-1.5">
           {search && (
             <Badge variant="outline" className="bg-white/[0.04] border-white/[0.08] text-slate-300 text-[11px] cursor-pointer hover:bg-white/[0.06]" onClick={() => setSearch('')}>
-              🔍 {search} <span className="ml-1 text-slate-500">×</span>
+              <Search className="mr-1 h-3 w-3" /> {search} <span className="ml-1 text-slate-500">×</span>
             </Badge>
           )}
           {dateFrom && (
             <Badge variant="outline" className="bg-white/[0.04] border-white/[0.08] text-slate-300 text-[11px] cursor-pointer hover:bg-white/[0.06]" onClick={handleClearDates}>
-              📅 {dateFrom}{dateTo && dateTo !== dateFrom ? ` – ${dateTo}` : ''} <span className="ml-1 text-slate-500">×</span>
+              <CalendarDays className="mr-1 h-3 w-3" /> {dateFrom}{dateTo && dateTo !== dateFrom ? ` – ${dateTo}` : ''} <span className="ml-1 text-slate-500">×</span>
             </Badge>
           )}
           {cashierId && (
             <Badge variant="outline" className="bg-white/[0.04] border-white/[0.08] text-slate-300 text-[11px] cursor-pointer hover:bg-white/[0.06]" onClick={() => setCashierId('')}>
-              👤 {cashiers.find(c => c.id === cashierId)?.name || 'Kasir'} <span className="ml-1 text-slate-500">×</span>
+              <User className="mr-1 h-3 w-3" /> {cashiers.find(c => c.id === cashierId)?.name || 'Kasir'} <span className="ml-1 text-slate-500">×</span>
             </Badge>
           )}
           {paymentMethod && (
             <Badge variant="outline" className="bg-white/[0.04] border-white/[0.08] text-slate-300 text-[11px] cursor-pointer hover:bg-white/[0.06]" onClick={() => setPaymentMethod('')}>
-              {paymentMethod === 'CASH' ? '💵' : paymentMethod === 'QRIS' ? '📱' : '💳'} {paymentMethod} <span className="ml-1 text-slate-500">×</span>
+              <span className="inline-flex items-center gap-1">{paymentMethod === 'CASH' ? <Banknote className="h-3 w-3" /> : paymentMethod === 'QRIS' ? <QrCode className="h-3 w-3" /> : <CreditCard className="h-3 w-3" />} {paymentMethod}</span> <span className="ml-1 text-slate-500">×</span>
             </Badge>
           )}
           {voidFilter && (
             <Badge variant="outline" className="bg-white/[0.04] border-white/[0.08] text-slate-300 text-[11px] cursor-pointer hover:bg-white/[0.06]" onClick={() => setVoidFilter('')}>
-              {voidFilter === 'active' ? '✅ Aktif' : '❌ Void'} <span className="ml-1 text-slate-500">×</span>
+              <span className="inline-flex items-center gap-1">{voidFilter === 'active' ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />} {voidFilter === 'active' ? 'Aktif' : 'Void'}</span> <span className="ml-1 text-slate-500">×</span>
             </Badge>
           )}
           <Button variant="ghost" size="sm" onClick={handleClearAllFilters} className="text-[10px] text-slate-500 hover:text-slate-300 h-5 px-1.5">
@@ -1113,20 +1124,19 @@ export default function TransactionsPage() {
           ))}
         </div>
       ) : transactions.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.06] bg-nebula p-8 text-center">
-          <Receipt className="h-8 w-8 text-slate-700 mx-auto mb-3" />
-          <p className="text-xs text-slate-500">Tidak ada transaksi ditemukan</p>
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClearAllFilters}
-              className="mt-3 text-slate-500 hover:text-slate-300 text-xs h-7"
-            >
-              Reset semua filter
-            </Button>
-          )}
-        </div>
+        // UX AUDIT FIX (W1): empty state is a door — with active filters offer
+        // reset; with a genuinely empty history offer the POS action.
+        <EmptyState
+          icon={<Receipt className="h-10 w-10" />}
+          title={hasActiveFilters ? 'Tidak ada transaksi yang cocok' : 'Belum ada transaksi'}
+          description={hasActiveFilters
+            ? 'Tidak ada transaksi untuk filter yang dipilih pada rentang tanggal ini.'
+            : 'Transaksi akan muncul di sini setelah ada penjualan di Kasir. Transaksi offline juga masuk otomatis saat online kembali.'}
+          primaryAction={hasActiveFilters
+            ? { label: 'Reset Semua Filter', onClick: handleClearAllFilters, icon: <RotateCcw className="h-4 w-4" /> }
+            : { label: 'Buka Kasir', onClick: () => setCurrentPage('pos'), icon: <ShoppingBag className="h-4 w-4" /> }}
+          className="rounded-2xl border border-white/[0.06] bg-nebula/60"
+        />
       ) : (
         <div className="space-y-2">
           {/* Mobile card view */}
@@ -1169,7 +1179,7 @@ export default function TransactionsPage() {
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-[10px] text-slate-500">{txn._count?.items || 0} item</span>
-                          <span className="text-[10px] text-slate-600">·</span>
+                          <span className="text-[10px] text-slate-400">·</span>
                           <span className="text-[10px] text-slate-500 truncate max-w-[100px]">{txn.customerName || 'Walk-in'}</span>
                         </div>
                       </div>

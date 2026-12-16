@@ -32,9 +32,11 @@ import {
   PackagePlus,
   Send,
 } from 'lucide-react'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useNavPermissions } from '@/hooks/use-nav-permissions'
 import { motion, AnimatePresence } from 'framer-motion'
 import { create } from 'zustand'
+import { useCommandMenuStore } from '@/components/layout/command-menu'
 
 // ============================================================
 // Sidebar Collapsed State (shared with AppShell for margin)
@@ -120,71 +122,21 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
   const { currentPage, setCurrentPage } = usePageStore()
   const { plan, isSuspended, features } = usePlan()
   const router = useRouter()
+  const { setOpen: setCommandOpen } = useCommandMenuStore()
 
   // ---- Crew permission-based filtering ----
   const userRole = session?.user?.role || 'CREW'
   const isOwner = userRole === 'OWNER'
 
-  const [allowedPages, setAllowedPages] = useState<string[] | null>(null)
-  const [permissionsLoaded, setPermissionsLoaded] = useState(false)
-  const [hasOutletGroup, setHasOutletGroup] = useState(false)
-  const [hasInventoryItems, setHasInventoryItems] = useState<boolean | null>(null)
-
-  const fetchPermissions = useCallback(async () => {
-    if (isOwner) {
-      setAllowedPages(null) // OWNER sees everything
-      setPermissionsLoaded(true)
-      return
-    }
-    try {
-      const res = await fetch('/api/settings/permissions/my')
-      if (res.ok) {
-        const data = await res.json()
-        const pages = (data.pages as string).split(',').filter(Boolean)
-        setAllowedPages(pages)
-      } else {
-        setAllowedPages(['pos'])
-      }
-    } catch {
-      setAllowedPages(['pos'])
-    } finally {
-      setPermissionsLoaded(true)
-    }
-  }, [isOwner])
-
-  // ---- Outlet group check ----
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/outlet-group')
-        if (res.ok) {
-          const data = await res.json()
-          if (!cancelled) setHasOutletGroup(!!data.hasGroup || !!data.group)
-        }
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
-
-  // ---- Inventory items check (for Stock Opname visibility) ----
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/inventory/items?limit=1')
-        if (res.ok) {
-          const data = await res.json()
-          if (!cancelled) setHasInventoryItems(Array.isArray(data.items) && data.items.length > 0)
-        }
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
-
-  useEffect(() => {
-    void fetchPermissions()
-  }, [fetchPermissions])
+  // UX AUDIT FIX (S5): ONE shared probe instead of 3 per-component fetches
+  // (duplicate calls removed — see use-nav-permissions.ts). Failures are
+  // logged and degrade safely instead of being swallowed (C2-2).
+  const {
+    allowedPages,
+    loaded: permissionsLoaded,
+    hasOutletGroup,
+    hasInventoryItems,
+  } = useNavPermissions()
 
   // Page guard: redirect crew if they navigate to unauthorized page
   useEffect(() => {
@@ -268,6 +220,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
       <motion.button
         onClick={() => !isLocked && handleNav(item.page)}
         whileTap={{ scale: 0.97 }}
+        aria-current={isActive && !isLocked ? 'page' : undefined}
         className={`group relative w-full flex items-center gap-3 rounded-lg text-[13px] font-medium transition-all duration-200 ${
           isCompact ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
         } ${
@@ -290,7 +243,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
         )}
         <span className={`shrink-0 transition-colors duration-200 ${
           isLocked
-            ? 'text-slate-600'
+            ? 'text-slate-400'
             : isActive
               ? 'text-white'
               : 'text-slate-500 group-hover:text-slate-300'
@@ -301,7 +254,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
           <span className="truncate flex-1">{item.label}</span>
         )}
         {!isCompact && isLocked && (
-          <Lock className="h-3 w-3 shrink-0 text-slate-600" />
+          <Lock className="h-3 w-3 shrink-0 text-slate-400" />
         )}
         {isCompact && isLocked && (
           <Lock className="h-3 w-3 absolute -top-0.5 -right-0.5 text-slate-500" />
@@ -368,14 +321,18 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
         )}
       </div>
 
-      {/* Command hint */}
+      {/* Command hint — UX AUDIT FIX (W4): was a fake affordance, now a real
+          button that opens the working ⌘K Command Menu. */}
       {!isCompact && (
         <div className="px-4 py-2 border-b border-white/[0.03]">
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-slate-500">
+          <button
+            onClick={() => setCommandOpen(true)}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] hover:border-white/[0.08] transition-all cursor-pointer"
+          >
             <Command className="h-3 w-3 shrink-0" strokeWidth={1.5} />
-            <span className="text-[10px] font-medium">Command Menu</span>
-            <span className="ml-auto text-[9px] font-mono text-slate-600 bg-white/[0.04] px-1.5 py-0.5 rounded">⌘K</span>
-          </div>
+            <span className="text-[10px] font-medium">Menu Perintah</span>
+            <span className="ml-auto text-[9px] font-mono text-slate-500 bg-white/[0.04] px-1.5 py-0.5 rounded">⌘K</span>
+          </button>
         </div>
       )}
 
@@ -462,14 +419,14 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
                 </div>
               </div>
             </div>
-            {/* Sign Out */}
+            {/* Keluar (UX AUDIT FIX W2) */}
             <Button
               variant="ghost"
               className="w-full justify-start text-slate-500 hover:text-red-400 hover:bg-red-500/[0.04] h-8 text-xs gap-2 rounded-lg px-3"
               onClick={handleSignOut}
             >
               <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Sign Out</span>
+              <span>Keluar</span>
             </Button>
           </>
         ) : (
@@ -507,7 +464,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
                   sideOffset={12}
                   className="bg-slate-800 text-slate-100 border border-white/[0.06] shadow-xl rounded-lg px-3 py-1.5"
                 >
-                  Sign Out
+                  Keluar
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -523,7 +480,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggleCollapse, isMob
       <>
         {showSection ? (
           <div className="flex items-center gap-2 mb-1.5 px-3">
-            <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-[0.12em] select-none">
+            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.12em] select-none">
               {group.label}
             </span>
             <div className="flex-1 h-px bg-white/[0.04]" />

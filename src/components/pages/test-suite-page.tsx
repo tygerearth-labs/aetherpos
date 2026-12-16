@@ -83,11 +83,11 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ReactNode; co
 }
 
 const PRIORITY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  CRITICAL: { label: '🔴 Critical', color: 'text-rose-400', bg: 'bg-rose-500/10' },
-  MEDIUM: { label: '🟡 Medium', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  LOW: { label: '🟢 Low', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-  INVARIANT: { label: '🔥 Invariant', color: 'text-red-400', bg: 'bg-red-500/10' },
-  ORIGINAL: { label: '📦 Original', color: 'text-slate-400', bg: 'bg-slate-500/10' },
+  CRITICAL: { label: 'Critical', color: 'text-rose-400', bg: 'bg-rose-500/10' },
+  MEDIUM: { label: 'Medium', color: 'text-amber-400', bg: 'bg-amber-500/10' },
+  LOW: { label: 'Low', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+  INVARIANT: { label: 'Invariant', color: 'text-red-400', bg: 'bg-red-500/10' },
+  ORIGINAL: { label: 'Original', color: 'text-slate-400', bg: 'bg-slate-500/10' },
 }
 
 const STATUS_STYLES: Record<string, { icon: React.ReactNode; color: string; bg: string; border: string; label: string }> = {
@@ -115,9 +115,9 @@ export default function TestSuitePage() {
   if (!session || session.user?.role !== 'OWNER') {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
-        <Shield className="h-10 w-10 text-slate-600" />
+        <Shield className="h-10 w-10 text-slate-400" />
         <p className="text-sm text-slate-400 font-medium">Akses ditolak</p>
-        <p className="text-xs text-slate-600">Modul ini hanya untuk Owner / Webmaster.</p>
+        <p className="text-xs text-slate-400">Modul ini hanya untuk Owner / Webmaster.</p>
       </div>
     )
   }
@@ -341,16 +341,16 @@ function TestSuiteContent() {
           {/* Priority filters */}
           <FilterPill active={filterPriority === null} onClick={() => setFilterPriority(null)}>All ({scenarios.length})</FilterPill>
           <FilterPill active={filterPriority === 'CRITICAL'} onClick={() => setFilterPriority(filterPriority === 'CRITICAL' ? null : 'CRITICAL')}>
-            <span className="mr-1">🔴</span>Critical ({scenarios.filter(s => s.priority === 'CRITICAL').length})
+            Critical ({scenarios.filter(s => s.priority === 'CRITICAL').length})
           </FilterPill>
           <FilterPill active={filterPriority === 'MEDIUM'} onClick={() => setFilterPriority(filterPriority === 'MEDIUM' ? null : 'MEDIUM')}>
-            <span className="mr-1">🟡</span>Medium ({scenarios.filter(s => s.priority === 'MEDIUM').length})
+            Medium ({scenarios.filter(s => s.priority === 'MEDIUM').length})
           </FilterPill>
           <FilterPill active={filterPriority === 'LOW'} onClick={() => setFilterPriority(filterPriority === 'LOW' ? null : 'LOW')}>
-            <span className="mr-1">🟢</span>Low ({scenarios.filter(s => s.priority === 'LOW').length})
+            Low ({scenarios.filter(s => s.priority === 'LOW').length})
           </FilterPill>
           <FilterPill active={filterPriority === 'INVARIANT'} onClick={() => setFilterPriority(filterPriority === 'INVARIANT' ? null : 'INVARIANT')}>
-            <span className="mr-1">🔥</span>Invariant ({scenarios.filter(s => s.priority === 'INVARIANT').length})
+            Invariant ({scenarios.filter(s => s.priority === 'INVARIANT').length})
           </FilterPill>
           <span className="w-px h-6 bg-slate-700/50 mx-1 self-center" />
           <FilterPill active={filterCat === null} onClick={() => setFilterCat(null)}>All Categories</FilterPill>
@@ -423,7 +423,7 @@ function TestSuiteContent() {
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-mono text-slate-600">{scenario.id}</span>
+                            <span className="text-[10px] font-mono text-slate-400">{scenario.id}</span>
                             {scenario.priority && scenario.priority !== 'ORIGINAL' && (
                               <span className={cn('text-[10px] px-1.5 py-0.5 rounded-md font-medium', PRIORITY_CONFIG[scenario.priority]?.bg, PRIORITY_CONFIG[scenario.priority]?.color)}>
                                 {PRIORITY_CONFIG[scenario.priority]?.label}
@@ -440,7 +440,7 @@ function TestSuiteContent() {
                         {/* Right side */}
                         <div className="flex items-center gap-2 shrink-0">
                           {result && (
-                            <span className="text-[10px] text-slate-600 flex items-center gap-1">
+                            <span className="text-[10px] text-slate-400 flex items-center gap-1">
                               <Timer className="h-3 w-3" />
                               {result.durationMs > 1000 ? `${(result.durationMs / 1000).toFixed(1)}s` : `${result.durationMs}ms`}
                             </span>
@@ -452,7 +452,7 @@ function TestSuiteContent() {
                             {statusStyle.label}
                           </Badge>
                           {!isExpanded && result && result.steps.length > 0 && (
-                            <span className="text-[10px] text-slate-600">
+                            <span className="text-[10px] text-slate-400">
                               {result.steps.filter((s) => s.status === 'PASS').length}/{result.steps.length}
                             </span>
                           )}
@@ -473,9 +473,9 @@ function TestSuiteContent() {
                             )}
                           </Button>
                           {isExpanded ? (
-                            <ChevronDown className="h-4 w-4 text-slate-600" />
+                            <ChevronDown className="h-4 w-4 text-slate-400" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-slate-600" />
+                            <ChevronRight className="h-4 w-4 text-slate-400" />
                           )}
                         </div>
                       </div>
@@ -501,7 +501,7 @@ function TestSuiteContent() {
                                     <div className="flex-1 min-w-0">
                                       <span className="text-xs text-slate-300">{step.step}</span>
                                       {step.detail && (
-                                        <p className="text-[10px] text-slate-600 mt-0.5 truncate">{step.detail}</p>
+                                        <p className="text-[10px] text-slate-400 mt-0.5 truncate">{step.detail}</p>
                                       )}
                                       {step.error && (
                                         <p className="text-[10px] text-rose-400 mt-0.5 break-all">{step.error}</p>
@@ -529,7 +529,7 @@ function TestSuiteContent() {
             {filtered.length === 0 && !loading && (
               <div className="py-12 text-center">
                 <FlaskConical className="h-8 w-8 text-slate-700 mx-auto mb-2" />
-                <p className="text-sm text-slate-600">No scenarios match the filter</p>
+                <p className="text-sm text-slate-400">No scenarios match the filter</p>
               </div>
             )}
           </div>
@@ -574,7 +574,7 @@ function SummaryCard({ label, value, color, bg, icon }: { label: string; value: 
           {icon}
         </div>
         <div>
-          <p className="text-[10px] text-slate-600 uppercase tracking-wider">{label}</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wider">{label}</p>
           <p className={cn('text-lg font-bold leading-tight', color)}>{value}</p>
         </div>
       </CardContent>

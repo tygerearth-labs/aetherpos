@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
-import { Package, Users, AlertTriangle, Layers, Sparkles, RefreshCw, FlaskConical, ShieldAlert, Zap, ArrowRight, Brain, ChevronDown, Eye } from 'lucide-react'
+import { Package, Users, AlertTriangle, Layers, Sparkles, RefreshCw, FlaskConical, ShieldAlert, Zap, ArrowRight, Brain, ChevronDown, Eye, Flame, CheckCircle2, XCircle, CircleDot } from 'lucide-react'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -27,8 +27,15 @@ const itemVariants = {
 }
 
 function PriorityDot({ priority }: { priority: InsightItem['priority'] }) {
-  const map: Record<string, string> = { critical: '🔴', high: '🟠', medium: '🟡', low: '✅' }
-  return <span className="shrink-0">{map[priority]}</span>
+  // UX AUDIT FIX (S1): was emoji color-coding (🔴🟠🟡✅) — now icon + color,
+  // so meaning survives monochrome rendering and color-blind users.
+  const map: Record<string, React.ReactNode> = {
+    critical: <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" strokeWidth={2} />,
+    high: <AlertTriangle className="h-3.5 w-3.5 text-orange-400 shrink-0" strokeWidth={2} />,
+    medium: <CircleDot className="h-3.5 w-3.5 text-amber-400 shrink-0" strokeWidth={2} />,
+    low: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" strokeWidth={2} />,
+  }
+  return <span className="shrink-0 inline-flex">{map[priority]}</span>
 }
 
 function getPriorityBg(priority: InsightItem['priority']): string {
@@ -165,7 +172,7 @@ export function SalesProductsCard({
                   <Package className="h-3.5 w-3.5 theme-text" />
                   <h3 className="text-xs font-semibold text-slate-300">Produk Terlaris</h3>
                   {hasProducts && (
-                    <span className="text-[10px] text-slate-600 ml-auto">{products.length}</span>
+                    <span className="text-[10px] text-slate-400 ml-auto">{products.length}</span>
                   )}
                 </div>
                 {hasProducts ? (
@@ -176,7 +183,7 @@ export function SalesProductsCard({
                       return (
                         <div key={i} className="rounded-lg bg-white/[0.02] border border-white/[0.03] p-2.5 hover:bg-white/[0.04] transition-colors">
                           <div className="flex items-center gap-2.5">
-                            <span className={`text-[11px] font-bold w-4 text-center shrink-0 ${i === 0 ? 'text-amber-400' : 'text-slate-600'}`}>
+                            <span className={`text-[11px] font-bold w-4 text-center shrink-0 ${i === 0 ? 'text-amber-400' : 'text-slate-400'}`}>
                               {i + 1}
                             </span>
                             <div className="flex-1 min-w-0">
@@ -195,7 +202,7 @@ export function SalesProductsCard({
                                 </div>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <span className="text-[10px] text-slate-500">{formatNumber(p.qty)}u</span>
-                                  <span className="text-[10px] text-slate-600">·</span>
+                                  <span className="text-[10px] text-slate-400">·</span>
                                   <span className="text-[10px] text-slate-500">{p.txCount}x trx</span>
                                 </div>
                               </div>
@@ -206,7 +213,7 @@ export function SalesProductsCard({
                     })}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-slate-600 py-4 text-center">Belum ada penjualan</p>
+                  <p className="text-[11px] text-slate-400 py-4 text-center">Belum ada penjualan</p>
                 )}
               </div>
 
@@ -216,7 +223,7 @@ export function SalesProductsCard({
                   <Users className="h-3.5 w-3.5 text-sky-400" />
                   <h3 className="text-xs font-semibold text-slate-300">Top Customer</h3>
                   {hasCustomers && (
-                    <span className="text-[10px] text-slate-600 ml-auto">{customers.length}</span>
+                    <span className="text-[10px] text-slate-400 ml-auto">{customers.length}</span>
                   )}
                 </div>
                 {hasCustomers ? (
@@ -240,7 +247,7 @@ export function SalesProductsCard({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-slate-600 py-4 text-center">Belum ada data</p>
+                  <p className="text-[11px] text-slate-400 py-4 text-center">Belum ada data</p>
                 )}
               </div>
 
@@ -301,7 +308,7 @@ export function SalesProductsCard({
                 ) : (
                   <div className="flex flex-col items-center justify-center py-4 text-center">
                     <ShieldAlert className="h-5 w-5 text-emerald-700 mb-1" />
-                    <p className="text-[11px] text-slate-600">Semua stok aman</p>
+                    <p className="text-[11px] text-slate-400">Semua stok aman</p>
                   </div>
                 )}
               </div>
@@ -871,13 +878,13 @@ export function InventoryFreshnessWidget() {
                   {expPct > 0 && <div className="bg-red-400 h-full rounded-r-full" style={{ width: `${expPct}%` }} />}
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px]">
-                  <span className="text-slate-400">✅ {safePct}% Aman</span>
-                  <span className="text-slate-400">⚠️ {warnPct}% &lt;30 hari</span>
-                  <span className="text-slate-400">🔴 {expPct}% Expired</span>
+                  <span className="text-slate-400 inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-400" /> {safePct}% Aman</span>
+                  <span className="text-slate-400 inline-flex items-center gap-1"><AlertTriangle className="h-3 w-3 text-amber-400" /> {warnPct}% &lt;30 hari</span>
+                  <span className="text-slate-400 inline-flex items-center gap-1"><XCircle className="h-3 w-3 text-red-400" /> {expPct}% Expired</span>
                 </div>
               </div>
             </div>
-            <ChevronDown className={cn('h-4 w-4 text-slate-600 shrink-0 transition-transform', expanded && 'rotate-180')} />
+            <ChevronDown className={cn('h-4 w-4 text-slate-400 shrink-0 transition-transform', expanded && 'rotate-180')} />
           </div>
 
           {/* Expanded details */}
@@ -989,7 +996,7 @@ export function ExpiryHeatmapWidget() {
               </div>
               Peta Kadaluarsa
             </h2>
-            <ChevronDown className={cn('h-4 w-4 text-slate-600 shrink-0 transition-transform', expanded && 'rotate-180')} />
+            <ChevronDown className={cn('h-4 w-4 text-slate-400 shrink-0 transition-transform', expanded && 'rotate-180')} />
           </div>
 
           {/* Compact 4-grid */}
@@ -997,7 +1004,7 @@ export function ExpiryHeatmapWidget() {
             {/* Expired */}
             <div className="bg-red-500/5 rounded-lg p-2.5 border border-red-500/10">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm">🔴</span>
+                <AlertTriangle className="h-3.5 w-3.5 text-red-400" />
                 <span className="text-[10px] text-red-400 font-medium">Expired</span>
               </div>
               <p className="text-base font-bold text-red-400">{data.expired.length}</p>
@@ -1008,7 +1015,7 @@ export function ExpiryHeatmapWidget() {
             {/* <7 days */}
             <div className="bg-orange-500/5 rounded-lg p-2.5 border border-orange-500/10">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm">🔥</span>
+                <Flame className="h-3.5 w-3.5 text-orange-400" />
                 <span className="text-[10px] text-orange-400 font-medium">&lt;7 hari</span>
               </div>
               <p className="text-base font-bold text-orange-400">{data.critical7d.length}</p>
@@ -1016,7 +1023,7 @@ export function ExpiryHeatmapWidget() {
             {/* <30 days */}
             <div className="bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/10">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm">🟠</span>
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
                 <span className="text-[10px] text-amber-400 font-medium">&lt;30 hari</span>
               </div>
               <p className="text-base font-bold text-amber-400">{data.warning30d.length}</p>
@@ -1024,7 +1031,7 @@ export function ExpiryHeatmapWidget() {
             {/* Safe */}
             <div className="bg-emerald-500/5 rounded-lg p-2.5 border border-emerald-500/10">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm">🟢</span>
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                 <span className="text-[10px] text-emerald-400 font-medium">Aman</span>
               </div>
               <p className="text-base font-bold text-emerald-400">{data.safeCount}</p>
@@ -1051,7 +1058,7 @@ export function ExpiryHeatmapWidget() {
                         </div>
                         <div className="text-right shrink-0">
                           <p className="text-[11px] text-red-400 font-semibold">-{formatCurrency(e.totalLoss)}</p>
-                          <p className="text-[9px] text-slate-600">expired</p>
+                          <p className="text-[9px] text-slate-400">expired</p>
                         </div>
                       </div>
                     ))}
@@ -1081,7 +1088,7 @@ export function ExpiryHeatmapWidget() {
 
               {data.expired.length === 0 && data.critical7d.length === 0 && (
                 <div className="py-4 text-center">
-                  <p className="text-xs text-emerald-400">✅ Semua batch dalam kondisi aman!</p>
+                  <p className="text-xs text-emerald-400 flex items-center justify-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Semua batch dalam kondisi aman!</p>
                 </div>
               )}
             </motion.div>
@@ -1152,7 +1159,7 @@ export function ExpiryAlertBanner({ onShowDetail }: ExpiryAlertBannerProps) {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-rose-300">
-                  ⚠️{' '}
+                  {' '}
                   {data.newlyExpired > 0 && `${data.newlyExpired} batch expired`}
                   {data.newlyExpired > 0 && data.criticalCount > 0 && ', '}
                   {data.criticalCount > 0 &&

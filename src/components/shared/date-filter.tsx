@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CalendarDays, ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateShortID } from '@/lib/format'
 
 // ==================== HELPERS ====================
 
@@ -22,7 +23,7 @@ function shiftDate(days: number): string {
 function formatShortDate(dateStr: string): string {
   if (!dateStr) return ''
   const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+  return formatDateShortID(d)
 }
 
 function getRangeLabel(from: string, to: string): string | null {

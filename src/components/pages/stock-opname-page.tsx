@@ -79,6 +79,7 @@ import {
   Filter,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateTimeID } from '@/lib/format'
 import {
   startOpname,
   completeOpname,
@@ -1557,7 +1558,7 @@ function ResumeCard({
         <div className="grid grid-cols-2 gap-y-1.5 text-sm">
           <div className="text-muted-foreground">Terakhir disimpan</div>
           <div className="font-medium">
-            {lastSavedAt ? new Date(lastSavedAt).toLocaleString('id-ID') : 'Baru saja'}
+            {lastSavedAt ? formatDateTimeID(lastSavedAt) : 'Baru saja'}
           </div>
           <div className="text-muted-foreground">Mode</div>
           <div className="font-medium">{session.scopeLabel || 'Semua Item'}</div>

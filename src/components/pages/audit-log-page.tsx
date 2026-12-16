@@ -30,6 +30,7 @@ import { Separator } from '@/components/ui/separator'
 import { Pagination } from '@/components/shared/pagination'
 import { ProGate } from '@/components/shared/pro-gate'
 import { DateFilter } from '@/components/shared/date-filter'
+import { EmptyState } from '@/components/shared/state-components'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { MobileFullScreenSheet } from '@/components/mobile/mobile-fullscreen-sheet'
 import { MobileResultList, type MobileResultColumn } from '@/components/mobile/mobile-result-list'
@@ -46,6 +47,7 @@ import {
   Layers,
   History,
   Tag,
+  ClipboardList,
 } from 'lucide-react'
 
 // ==================== TYPES ====================
@@ -444,7 +446,7 @@ function SectionBlock({ section }: { section: AuditSection }) {
                     key={`meta-${f.k}-${i}`}
                     className="flex items-center gap-2 text-[11px] min-w-0"
                   >
-                    <span className="text-slate-600 shrink-0">{safeText(f.k)}:</span>
+                    <span className="text-slate-400 shrink-0">{safeText(f.k)}:</span>
                     <span className="text-slate-400 break-words line-clamp-2 min-w-0">
                       {safeText(f.v)}
                     </span>
@@ -772,20 +774,20 @@ function DetailContent({ log }: { log: AuditLog }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500">
           {log.sourceEntityType && (
             <span>
-              <span className="text-slate-600">Source:</span>{' '}
+              <span className="text-slate-400">Source:</span>{' '}
               <span className="text-slate-400">
                 {safeText(log.sourceEntityType)}
               </span>
             </span>
           )}
           <span>
-            <span className="text-slate-600">User:</span>{' '}
+            <span className="text-slate-400">User:</span>{' '}
             <span className="text-slate-400">
               {log.user?.name || 'System'}
             </span>
           </span>
           <span>
-            <span className="text-slate-600">Waktu:</span>{' '}
+            <span className="text-slate-400">Waktu:</span>{' '}
             <span className="text-slate-400">
               {formatDate(log.createdAt)}
             </span>
@@ -1211,27 +1213,26 @@ export default function AuditLogPage() {
             ))}
           </div>
         ) : logs.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.06] bg-nebula p-8 text-center">
-            <Search className="h-8 w-8 text-zinc-700 mx-auto mb-3" />
-            <p className="text-xs text-slate-500">
-              {hasActiveFilters
-                ? 'Tidak ada audit log yang cocok'
-                : 'Belum ada audit log'}
-            </p>
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setActiveTab('ALL')
-                  handleClearAllFilters()
-                }}
-                className="mt-3 text-slate-500 hover:text-slate-300 text-xs h-7"
-              >
-                Reset semua filter
-              </Button>
-            )}
-          </div>
+          // UX AUDIT FIX (W1): unified EmptyState. Filter miss → reset CTA;
+          // genuinely empty → explanation of when logs appear.
+          <EmptyState
+            icon={<ClipboardList className="h-10 w-10" />}
+            title={hasActiveFilters ? 'Tidak ada audit log yang cocok' : 'Belum ada audit log'}
+            description={hasActiveFilters
+              ? 'Tidak ada aktivitas yang cocok dengan filter yang dipilih pada rentang waktu ini.'
+              : 'Catatan aktivitas (login, ubah stok, hapus produk) akan muncul di sini secara otomatis saat aplikasi mulai dipakai tim Anda.'}
+            primaryAction={hasActiveFilters
+              ? {
+                  label: 'Reset Semua Filter',
+                  onClick: () => {
+                    setActiveTab('ALL')
+                    handleClearAllFilters()
+                  },
+                  icon: <RotateCcw className="h-4 w-4" />,
+                }
+              : undefined}
+            className="rounded-2xl border border-white/[0.06] bg-nebula"
+          />
         ) : (
           <>
             {/* Mobile card view */}

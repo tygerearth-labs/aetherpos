@@ -70,7 +70,7 @@ export function LockedDropdownItem({
       <span className="text-violet-500/50">{icon}</span>
       <div className="flex-1 min-w-0">
         <p className="font-medium text-slate-400">{title}</p>
-        <p className="text-[10px] text-slate-600">{subtitle}</p>
+        <p className="text-[10px] text-slate-400">{subtitle}</p>
       </div>
       <span className="inline-flex items-center gap-1 shrink-0">
         <Crown className="h-3 w-3 text-violet-400/70" />

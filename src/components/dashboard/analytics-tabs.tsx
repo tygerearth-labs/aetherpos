@@ -250,7 +250,7 @@ function ForecastContent({ forecastData, trendValues }: { forecastData: Forecast
               {forecastData.summary.criticalStock > 0 ? `${forecastData.summary.criticalStock} kritis` : forecastData.summary.warningStock > 0 ? `${forecastData.summary.warningStock} peringatan` : 'Aman'}
             </p>
             <p className={`text-[10px] mt-0.5 ${forecastData.summary.criticalStock > 0 ? 'text-red-400/60' : forecastData.summary.warningStock > 0 ? 'text-amber-400/60' : 'text-slate-500'}`}>
-              {forecastData.summary.criticalStock > 0 ? `⚡ ${forecastData.summary.criticalStock} produk habis dalam 3 hari` : forecastData.summary.warningStock > 0 ? `⚠️ ${forecastData.summary.warningStock} produk menipis (velocity 14 hari)` : '✓ Semua stok aman berdasarkan penjualan'}
+              {forecastData.summary.criticalStock > 0 ? `${forecastData.summary.criticalStock} produk habis dalam 3 hari` : forecastData.summary.warningStock > 0 ? `${forecastData.summary.warningStock} produk menipis (velocity 14 hari)` : 'Semua stok aman berdasarkan penjualan'}
             </p>
           </CardContent>
         </Card>
@@ -269,7 +269,7 @@ function ForecastContent({ forecastData, trendValues }: { forecastData: Forecast
             </div>
           </div>
           <div className="sm:hidden mb-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.03]">
-            <p className="text-[10px] text-slate-400">📊 <span className="theme-text font-medium">Hijau</span>: aktual • <span className="text-violet-400 font-medium">Ungu</span>: prediksi</p>
+            <p className="text-[10px] text-slate-400 flex items-center gap-1"><BarChart3 className="h-3 w-3" /> <span className="theme-text font-medium">Hijau</span>: aktual • <span className="text-violet-400 font-medium">Ungu</span>: prediksi</p>
           </div>
           <RevenueLineChart trend={forecastData.trend} forecast={forecastData.forecast} />
           <div className="mt-3 flex items-center justify-between px-1">
@@ -307,9 +307,9 @@ function ForecastContent({ forecastData, trendValues }: { forecastData: Forecast
           <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
             {forecastData.stockPredictions.map((p, i) => (
               <div key={i} className={`flex items-center gap-3 px-3 py-2 rounded-lg border ${p.status === 'critical' ? 'bg-red-500/[0.04] border-red-500/15' : p.status === 'warning' ? 'bg-amber-500/[0.04] border-amber-500/15' : 'bg-white/[0.03] border-white/[0.03]'}`}>
-                <span className="text-[10px] font-bold text-slate-600 w-4 text-center shrink-0">{i + 1}</span>
+                <span className="text-[10px] font-bold text-slate-400 w-4 text-center shrink-0">{i + 1}</span>
                 <div className="flex-1 min-w-0"><p className="text-xs font-medium text-slate-300 truncate">{p.name}</p><p className="text-[10px] text-slate-500">sisa {p.stock} • {p.dailyVelocity}/hari</p></div>
-                <div className="text-right shrink-0"><p className={`text-xs font-bold ${p.status === 'critical' ? 'text-red-400' : p.status === 'warning' ? 'text-amber-400' : 'text-slate-300'}`}>{p.daysUntilEmpty === Infinity ? '∞' : `${p.daysUntilEmpty}h`}</p><p className="text-[9px] text-slate-600">habis</p></div>
+                <div className="text-right shrink-0"><p className={`text-xs font-bold ${p.status === 'critical' ? 'text-red-400' : p.status === 'warning' ? 'text-amber-400' : 'text-slate-300'}`}>{p.daysUntilEmpty === Infinity ? '∞' : `${p.daysUntilEmpty}h`}</p><p className="text-[9px] text-slate-400">habis</p></div>
               </div>
             ))}
           </div>
@@ -354,13 +354,13 @@ function PeakHoursContent({ stats, busiestHour, maxTxCount }: { stats: Dashboard
             <div className="flex items-center gap-3 text-[10px]">
               <span className="text-slate-500">Total hari ini:</span>
               <span className="font-semibold text-slate-200">{stats.todayTransactions} trx</span>
-              <span className="text-slate-600">•</span>
+              <span className="text-slate-400">•</span>
               <span className="font-semibold theme-text">{formatCurrency(stats.todayRevenue)}</span>
             </div>
           )}
         </div>
         <div className="relative h-40 sm:h-48">
-          <div className="absolute left-0 top-0 bottom-6 w-7 flex flex-col justify-between text-[10px] text-slate-600">
+          <div className="absolute left-0 top-0 bottom-6 w-7 flex flex-col justify-between text-[10px] text-slate-400">
             <span>{maxTxCount}</span><span>{Math.round(maxTxCount / 2)}</span><span>0</span>
           </div>
           <div className="ml-9 h-full relative">
@@ -381,7 +381,7 @@ function PeakHoursContent({ stats, busiestHour, maxTxCount }: { stats: Dashboard
                 return <motion.circle key={i} cx={x} cy={y} r={isPeak ? 5 : b.transactionCount > 0 ? 2.5 : 0} fill={isPeak ? 'rgb(167 139 250)' : b.transactionCount > 0 ? 'rgb(52 211 153)' : 'transparent'} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5 + i * 0.02 }} />
               })}
             </svg>
-            <div className="flex justify-between mt-1 px-0">{[0, 3, 6, 9, 12, 15, 18, 21, 23].map((h) => <span key={h} className="text-[9px] text-slate-600">{String(h).padStart(2, '0')}</span>)}</div>
+            <div className="flex justify-between mt-1 px-0">{[0, 3, 6, 9, 12, 15, 18, 21, 23].map((h) => <span key={h} className="text-[9px] text-slate-400">{String(h).padStart(2, '0')}</span>)}</div>
           </div>
         </div>
       </CardContent></Card>

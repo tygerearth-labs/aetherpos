@@ -75,6 +75,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState } from '@/components/shared/state-components'
+import { ScrollableRow } from '@/components/shared/scrollable-row'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -97,6 +99,7 @@ import {
   ShoppingCart,
   ListChecks,
   Tag,
+  RotateCcw,
   X,
   AlertTriangle,
   PackageX,
@@ -310,16 +313,16 @@ function getActionBadge(action: string, details?: Record<string, unknown>) {
   }
   switch (action) {
     case 'CREATE':
-      return <Badge className="bg-blue-500/10 border-blue-500/20 text-blue-400 text-[10px]">Create</Badge>
+      return <Badge className="bg-blue-500/10 border-blue-500/20 text-blue-400 text-[10px]">Baru</Badge>
     case 'RESTOCK':
       if (isVoidRestock(details)) {
-        return <Badge className="bg-red-500/10 border-red-500/20 text-red-400 text-[10px]">Void Restore</Badge>
+        return <Badge className="bg-red-500/10 border-red-500/20 text-red-400 text-[10px]">Pulihkan Void</Badge>
       }
       return <Badge className="theme-bg-very-light theme-border-light theme-text text-[10px]">Restock</Badge>
     case 'SALE':
       return <Badge className="bg-amber-500/10 border-amber-500/20 text-amber-400 text-[10px]">Penjualan</Badge>
     case 'UPDATE':
-      return <Badge className="bg-violet-500/10 border-violet-500/20 text-violet-400 text-[10px]">Update</Badge>
+      return <Badge className="bg-violet-500/10 border-violet-500/20 text-violet-400 text-[10px]">Diubah</Badge>
     case 'DELETE':
       return <Badge className="bg-red-500/10 border-red-500/20 text-red-400 text-[10px]">Hapus</Badge>
     case 'ADJUSTMENT':
@@ -524,7 +527,9 @@ export default function ProductsPage() {
           (Number(data?.totalPurchaseCount) || 0) === 0 &&
           (Number(data?.totalInventoryItems) || 0) === 0
         setPurchaseUsage(neverUsed ? 'unused' : 'used')
-      } catch {
+      } catch (err) {
+        // Cosmetic probe only — degrade to "used" (hide banner) and log for support.
+        console.warn('[products-page] purchase usage probe gagal:', err)
         if (!cancelled) setPurchaseUsage('used')
       }
     })()
@@ -733,8 +738,11 @@ export default function ProductsPage() {
         const data = await res.json()
         setCategories(data.categories || [])
       }
-    } catch {
-      // silently fail
+    } catch (err) {
+      // UX AUDIT FIX (C2-2): category failure was fully silent — the filter
+      // dropdown would just be empty. Surface it like fetchProducts does.
+      console.warn('[products-page] fetchCategories gagal:', err)
+      toast.error('Gagal memuat kategori')
     } finally {
       setCategoriesLoading(false)
     }
@@ -1703,7 +1711,13 @@ export default function ProductsPage() {
           <h1 className="text-xl font-bold text-white tracking-tight">Produk</h1>
           <p className="text-sm text-slate-500 mt-0.5">Kelola produk, harga, dan stok jualan kamu</p>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 sm:overflow-visible sm:mx-0 sm:px-0 sm:flex-wrap">
+        {/* UX AUDIT FIX (S4): horizontal action rail now shows a right-edge
+            fade + chevron only while more buttons are off-screen (mobile).
+            On sm+ the row wraps, so no affordance is shown. */}
+        <ScrollableRow
+          className="flex items-center gap-2 -mx-1 px-1 sm:mx-0 sm:px-0 sm:flex-wrap"
+          aria-label="Aksi halaman produk"
+        >
           {isPro && isOwner && (
             <Button
               variant={bulkMode ? 'default' : 'outline'}
@@ -1790,7 +1804,7 @@ export default function ProductsPage() {
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Tambah Produk
           </Button>
-        </div>
+        </ScrollableRow>
       </div>
 
       {/* PURCHASE-ONBOARDING: banner for outlets that never used Pembelian &
@@ -1800,13 +1814,14 @@ export default function ProductsPage() {
         <PurchaseOnboardingBanner onDismiss={dismissPurchaseBanner} />
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards — UX AUDIT (Bento rollout): Produk & Stok becomes the
+          hero tile (half the desktop grid); secondary tiles stay compact. */}
       {!loading && stats.total > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3">
-          {/* Total Produk & Qty — merged */}
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
+          {/* Total Produk & Qty — merged (hero) */}
           <Popover>
             <PopoverTrigger asChild>
-              <div className="relative rounded-xl border border-white/[0.06] bg-nebula p-4 space-y-3 overflow-hidden group cursor-pointer hover:border-white/[0.1] transition-colors">
+              <div className="relative bento-tile p-4 space-y-3 group cursor-pointer col-span-2 lg:col-span-6">
                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-500 via-emerald-500 to-cyan-500/40" />
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-400">Produk & Stok</span>
@@ -1847,7 +1862,7 @@ export default function ProductsPage() {
           {/* Total Categories */}
           <Popover>
             <PopoverTrigger asChild>
-              <div className="relative rounded-xl border border-white/[0.06] bg-nebula p-4 space-y-3 overflow-hidden group cursor-pointer hover:border-white/[0.1] transition-colors">
+              <div className="relative bento-tile p-4 space-y-3 group cursor-pointer lg:col-span-2">
                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-violet-500 to-violet-500/40" />
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-400">Kategori</span>
@@ -1877,7 +1892,7 @@ export default function ProductsPage() {
           {/* Low Stock Items */}
           <Popover>
             <PopoverTrigger asChild>
-              <div className="relative rounded-xl border border-white/[0.06] bg-nebula p-4 space-y-3 overflow-hidden group cursor-pointer hover:border-white/[0.1] transition-colors">
+              <div className="relative bento-tile p-4 space-y-3 group cursor-pointer lg:col-span-2">
                 <div className={`absolute top-0 left-0 right-0 h-0.5 ${stats.lowStock > 0 ? 'bg-gradient-to-r from-amber-500 to-amber-500/40' : 'theme-gradient'}`} />
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-400">Stok Rendah</span>
@@ -1909,7 +1924,7 @@ export default function ProductsPage() {
           {/* Total Inventory Value */}
           <Popover>
             <PopoverTrigger asChild>
-              <div className="relative rounded-xl border border-white/[0.06] bg-nebula p-4 space-y-3 overflow-hidden group cursor-pointer hover:border-white/[0.1] transition-colors">
+              <div className="relative bento-tile p-4 space-y-3 group cursor-pointer lg:col-span-2">
                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-sky-500 to-sky-500/40" />
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-400">Value Produk</span>
@@ -2231,10 +2246,18 @@ export default function ProductsPage() {
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.06] bg-nebula p-8 text-center">
-            <Package className="mx-auto h-8 w-8 text-slate-700 mb-2" />
-            <p className="text-sm text-slate-500">Tidak ada produk ditemukan</p>
-          </div>
+          // UX AUDIT FIX (W1): desktop empty state is a door, not a dead end.
+          <EmptyState
+            icon={<Package className="h-10 w-10" />}
+            title={search ? 'Tidak ada produk yang cocok' : 'Belum ada produk'}
+            description={search
+              ? `Tidak ditemukan produk untuk pencarian "${search}". Coba kata kunci lain.`
+              : 'Tambahkan produk pertama Anda, atau impor dari Excel sekali jalan lewat menu Excel di atas.'}
+            primaryAction={search
+              ? { label: 'Reset Pencarian', onClick: () => setSearch(''), icon: <RotateCcw className="h-4 w-4" /> }
+              : { label: 'Tambah Produk', onClick: handleAdd, icon: <Plus className="h-4 w-4" /> }}
+            className="rounded-2xl"
+          />
         ) : (
           <div key={`table-${refreshKey}`} className="rounded-xl border border-white/[0.06] overflow-hidden">
             <Table>
@@ -2362,7 +2385,7 @@ export default function ProductsPage() {
                             </div>
                           ) : (
                             <div className="h-8 w-8 rounded-lg bg-white/[0.04] flex items-center justify-center flex-shrink-0">
-                              <Package className="h-3.5 w-3.5 text-slate-600" />
+                              <Package className="h-3.5 w-3.5 text-slate-400" />
                             </div>
                           )}
                           <div className="flex flex-col gap-0.5 min-w-0">
@@ -2426,7 +2449,7 @@ export default function ProductsPage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-600 italic">Tanpa kategori</span>
+                          <span className="text-[11px] text-slate-400 italic">Tanpa kategori</span>
                         )}
                       </TableCell>
                       <TableCell className="text-xs text-slate-500 font-mono py-3 px-3">{product.sku || '-'}</TableCell>
@@ -2561,10 +2584,18 @@ export default function ProductsPage() {
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.06] bg-nebula p-8 text-center">
-            <Package className="mx-auto h-8 w-8 text-slate-600 mb-2" />
-            <p className="text-sm text-slate-500">Tidak ada produk ditemukan</p>
-          </div>
+          // UX AUDIT FIX (W1): mobile empty state is a door, not a dead end.
+          <EmptyState
+            icon={<Package className="h-10 w-10" />}
+            title={search ? 'Tidak ada produk yang cocok' : 'Belum ada produk'}
+            description={search
+              ? `Tidak ditemukan produk untuk pencarian "${search}". Coba kata kunci lain.`
+              : 'Tambahkan produk pertama Anda, atau impor dari Excel sekali jalan lewat menu Excel di atas.'}
+            primaryAction={search
+              ? { label: 'Reset Pencarian', onClick: () => setSearch(''), icon: <RotateCcw className="h-4 w-4" /> }
+              : { label: 'Tambah Produk', onClick: handleAdd, icon: <Plus className="h-4 w-4" /> }}
+            className="rounded-2xl"
+          />
         ) : (
           <div key={`cards-${refreshKey}`} className="space-y-3">
             {products.map((product) => {
@@ -2628,7 +2659,7 @@ export default function ProductsPage() {
                         </div>
                       ) : (
                         <div className="h-12 w-12 rounded-xl bg-white/[0.04] flex items-center justify-center ring-1 ring-white/[0.04]">
-                          <Package className="h-5 w-5 text-slate-600" />
+                          <Package className="h-5 w-5 text-slate-400" />
                         </div>
                       )}
                     </div>
@@ -2702,7 +2733,7 @@ export default function ProductsPage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-600 italic">Tanpa kategori</span>
+                          <span className="text-[11px] text-slate-400 italic">Tanpa kategori</span>
                         )}
                         {product.sku && (
                           <span className="text-[11px] text-slate-500 font-mono bg-white/[0.02] rounded-lg px-2 py-1">{product.sku}</span>
@@ -3254,7 +3285,7 @@ export default function ProductsPage() {
               </>
             )}
             <div className="space-y-1.5">
-              <Label className="text-slate-300 text-xs">Alasan <span className="text-slate-600">(opsional)</span></Label>
+              <Label className="text-slate-300 text-xs">Alasan <span className="text-slate-400">(opsional)</span></Label>
               <Input
                 placeholder="Misal: stok hilang, salah hitung, dll"
                 value={adjustReason}
@@ -3635,7 +3666,7 @@ export default function ProductsPage() {
                         className={`flex items-center gap-1 text-[10px] transition-colors duration-200 ${
                           uploadProgress >= step.threshold
                             ? 'theme-text'
-                            : 'text-slate-600'
+                            : 'text-slate-400'
                         }`}
                       >
                         {uploadProgress >= step.threshold ? (
@@ -3649,7 +3680,7 @@ export default function ProductsPage() {
                   </div>
 
                   {/* Cancel hint */}
-                  <p className="text-center text-[11px] text-slate-600">
+                  <p className="text-center text-[11px] text-slate-400">
                     Mohon tunggu, jangan tutup halaman ini
                   </p>
                 </div>
@@ -3734,7 +3765,7 @@ export default function ProductsPage() {
                       </div>
                     ) : (
                       <>
-                        <Upload className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+                        <Upload className="h-8 w-8 mx-auto mb-2 text-slate-400" />
                         <p className="text-xs text-slate-400">Drag & drop file Excel/CSV di sini</p>
                         <p className="text-[11px] text-slate-500 mt-1">atau</p>
                       </>
@@ -3924,7 +3955,7 @@ export default function ProductsPage() {
                         className={`flex items-center gap-1 text-[10px] transition-colors duration-200 ${
                           editExcelProgress >= step.threshold
                             ? 'theme-text'
-                            : 'text-slate-600'
+                            : 'text-slate-400'
                         }`}
                       >
                         {editExcelProgress >= step.threshold ? (
@@ -3937,7 +3968,7 @@ export default function ProductsPage() {
                     ))}
                   </div>
 
-                  <p className="text-center text-[11px] text-slate-600">
+                  <p className="text-center text-[11px] text-slate-400">
                     Mohon tunggu, jangan tutup halaman ini
                   </p>
                 </div>
@@ -4015,7 +4046,7 @@ export default function ProductsPage() {
                       </div>
                     ) : (
                       <>
-                        <Upload className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+                        <Upload className="h-8 w-8 mx-auto mb-2 text-slate-400" />
                         <p className="text-xs text-slate-400">Drag & drop file Excel/CSV di sini</p>
                         <p className="text-[11px] text-slate-500 mt-1">atau</p>
                       </>
@@ -4348,7 +4379,7 @@ export default function ProductsPage() {
                                   <div className="grid grid-cols-4 gap-1 items-center">
                                     <div className="min-w-0 col-span-1">
                                       <p className="text-xs font-medium text-slate-200 truncate">{v.name}</p>
-                                      {v.sku && <p className="text-[10px] text-slate-600 font-mono truncate">{v.sku}</p>}
+                                      {v.sku && <p className="text-[10px] text-slate-400 font-mono truncate">{v.sku}</p>}
                                     </div>
                                     <div className="text-right col-span-1">
                                       {isOwner && (

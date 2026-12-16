@@ -465,7 +465,7 @@ export default function POSDesktopLayout({
                 onCustomerDropdownOpen(true)
               }}
               onFocus={() => onCustomerDropdownOpen(true)}
-              className="pl-9 pr-8 h-9 text-xs bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 rounded-xl"
+              className="pl-9 pr-8 h-9 text-xs bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 rounded-xl"
             />
             {selectedCustomer && (
               <button
@@ -517,7 +517,7 @@ export default function POSDesktopLayout({
                 <ShoppingCart className="h-8 w-8 text-slate-700/60" strokeWidth={1.5} />
               </div>
               <p className="text-sm font-medium text-slate-500">Keranjang Kosong</p>
-              <p className="text-[11px] text-slate-600 mt-1">Pilih produk dari kiri untuk memulai</p>
+              <p className="text-[11px] text-slate-400 mt-1">Pilih produk dari kiri untuk memulai</p>
             </div>
           ) : (
             <CartItemList

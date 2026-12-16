@@ -84,7 +84,7 @@ export function BulkQueueDrawer() {
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Clock className="h-8 w-8 text-slate-700 mb-2" />
                   <p className="text-[11px] text-slate-500">Belum ada proses Excel.</p>
-                  <p className="text-[10px] text-slate-600">Mulai import dari halaman produk, pelanggan, dst.</p>
+                  <p className="text-[10px] text-slate-400">Mulai import dari halaman produk, pelanggan, dst.</p>
                 </div>
               ) : (
                 jobs.map((job) => {
@@ -110,7 +110,7 @@ export function BulkQueueDrawer() {
                             <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium bg-${meta.color}-500/10 text-${meta.color}-400`}>
                               {meta.label}
                             </span>
-                            <span className="text-[9px] text-slate-600">{timeAgo(job.completedAt || job.updatedAt)}</span>
+                            <span className="text-[9px] text-slate-400">{timeAgo(job.completedAt || job.updatedAt)}</span>
                           </div>
                         </div>
                       </div>

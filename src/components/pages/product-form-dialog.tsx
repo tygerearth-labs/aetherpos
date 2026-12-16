@@ -1001,7 +1001,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                   aria-required="true"
                   aria-invalid={!!(touched.name && errors.name)}
                   className={cn(
-                    "bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border",
+                    "bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border",
                     touched.name && errors.name && "border-red-500/50 focus-visible:ring-red-500/30 focus-visible:border-red-500/50"
                   )}
                 />
@@ -1036,7 +1036,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         aria-required="true"
                         aria-invalid={!!(touched.price && errors.price)}
                         className={cn(
-                          "bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg pl-8 focus-visible:theme-ring focus-visible:theme-border",
+                          "bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg pl-8 focus-visible:theme-ring focus-visible:theme-border",
                           touched.price && errors.price && "border-red-500/50 focus-visible:ring-red-500/30 focus-visible:border-red-500/50"
                         )}
                       />
@@ -1063,7 +1063,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                       onChange={(e) => updateField('stock', e.target.value)}
                       placeholder={hasComposition ? 'Auto dari bahan' : '0'}
                       className={cn(
-                        "bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border",
+                        "bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border",
                         hasComposition && "opacity-70",
                         hasComposition && maxStockFromComposition !== Infinity && Number(form.stock) > maxStockFromComposition && "border-amber-500/50"
                       )}
@@ -1113,7 +1113,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                   </div>
                   {(hasComposition ? autoHpp > 0 : Number(form.hpp) > 0) && (
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-[10px] text-slate-600">Margin</span>
+                      <span className="text-[10px] text-slate-400">Margin</span>
                       <span className="text-[11px] text-slate-400">
                         {(((Number(form.price) - (hasComposition ? autoHpp : Number(form.hpp) || 0)) / Number(form.price)) * 100).toFixed(1)}%
                       </span>
@@ -1138,9 +1138,9 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                     onChange={(e) => updateField('sku', e.target.value)}
                     placeholder="Opsional — Auto-generate jika kosong"
                     maxLength={22}
-                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                   />
-                  <p className="text-[10px] text-slate-600">Kosongkan untuk auto-generate (max 22 karakter). Barcode akan otomatis dibuat dari SKU.</p>
+                  <p className="text-[10px] text-slate-400">Kosongkan untuk auto-generate (max 22 karakter). Barcode akan otomatis dibuat dari SKU.</p>
                 </div>
 
                 {/* Satuan */}
@@ -1163,7 +1163,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                 {isOwner && !hasVariants && !hasComposition && (
                   <div className="space-y-1.5">
                     <Label className="text-xs text-slate-400">
-                      HPP <span className="text-slate-600">(Modal/Isi)</span>
+                      HPP <span className="text-slate-400">(Modal/Isi)</span>
                     </Label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">Rp</span>
@@ -1174,10 +1174,10 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         value={form.hpp}
                         onChange={(e) => updateField('hpp', e.target.value)}
                         placeholder="0"
-                        className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg pl-8 focus-visible:theme-ring focus-visible:theme-border"
+                        className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg pl-8 focus-visible:theme-ring focus-visible:theme-border"
                       />
                     </div>
-                    <p className="text-[10px] text-slate-600">Kosongkan jika belum tahu — akan diupdate otomatis saat catat pembelian</p>
+                    <p className="text-[10px] text-slate-400">Kosongkan jika belum tahu — akan diupdate otomatis saat catat pembelian</p>
                   </div>
                 )}
                 {/* HPP — owner only, non-variant, composition auto */}
@@ -1195,7 +1195,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         value={autoHpp || ''}
                         readOnly
                         placeholder="Auto"
-                        className="bg-nebula/50 border-white/[0.06] text-slate-400 placeholder:text-slate-600 h-10 text-sm rounded-lg pl-8 cursor-not-allowed"
+                        className="bg-nebula/50 border-white/[0.06] text-slate-400 placeholder:text-slate-400 h-10 text-sm rounded-lg pl-8 cursor-not-allowed"
                       />
                     </div>
                     <p className="text-[10px] text-slate-500">Dihitung otomatis dari harga bahan × jumlah per item</p>
@@ -1214,7 +1214,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                       value={form.lowStockAlert}
                       onChange={(e) => updateField('lowStockAlert', e.target.value)}
                       placeholder="10"
-                      className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                      className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                     />
                   </div>
                 )}
@@ -1226,7 +1226,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                     value={form.image}
                     onChange={(e) => updateField('image', e.target.value)}
                     placeholder="Opsional — https://..."
-                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                   />
                   {form.image.trim() && (
                     <div className="relative group/img rounded-xl overflow-hidden border border-white/[0.06] bg-nebula mt-2">
@@ -1248,7 +1248,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         />
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 hidden">
                           <Package className="h-6 w-6 text-slate-700" strokeWidth={1.5} />
-                          <span className="text-[10px] text-slate-600">Gagal memuat gambar</span>
+                          <span className="text-[10px] text-slate-400">Gagal memuat gambar</span>
                         </div>
                       </div>
                       <button
@@ -1362,14 +1362,14 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-600 leading-relaxed">
+                    <p className="text-[10px] text-slate-400 leading-relaxed">
                       Isi untuk menerapkan harga{!hasComposition ? ', HPP, ' : ' dan '}stok yang sama ke <strong>semua varian sekaligus</strong>. Kosongkan field yang tidak ingin diubah.
                     </p>
                     <div className={cn("grid gap-2", hasComposition ? "grid-cols-2" : "grid-cols-3")}>
                       <div className="space-y-1">
                         <Label className="text-[10px] text-slate-500">Harga Jual</Label>
                         <div className="relative">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-600">Rp</span>
+                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400">Rp</span>
                           <Input
                             type="number"
                             min="0"
@@ -1385,7 +1385,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         <div className="space-y-1">
                           <Label className="text-[10px] text-slate-500">HPP (Modal)</Label>
                           <div className="relative">
-                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-600">Rp</span>
+                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400">Rp</span>
                             <Input
                               type="number"
                               min="0"
@@ -1433,7 +1433,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                     value={form.lowStockAlert}
                     onChange={(e) => updateField('lowStockAlert', e.target.value)}
                     placeholder="10"
-                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-600 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                    className="bg-nebula border-white/[0.06] text-white placeholder:text-slate-400 h-10 text-sm rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                   />
                 </div>
 
@@ -1463,19 +1463,19 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div className={`h-7 w-7 rounded-md flex items-center justify-center flex-shrink-0 text-xs font-bold ${
-                              hasName ? 'theme-bg-very-light theme-text' : 'bg-white/[0.04] text-slate-600'
+                              hasName ? 'theme-bg-very-light theme-text' : 'bg-white/[0.04] text-slate-400'
                             }`}>
                               {hasName ? variant.name.charAt(0).toUpperCase() : index + 1}
                             </div>
                             <div className="min-w-0">
-                              <p className={`text-xs font-medium truncate ${hasName ? 'text-slate-200' : 'text-slate-600'}`}>
+                              <p className={`text-xs font-medium truncate ${hasName ? 'text-slate-200' : 'text-slate-400'}`}>
                                 {hasName ? variant.name : `Varian ${index + 1}`}
                               </p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 {vPrice > 0 && (
                                   <span className="text-[10px] text-slate-500">{formatCurrency(vPrice)}</span>
                                 )}
-                                <span className="text-[10px] text-slate-600">Stok: {formatNumber(vStock)}</span>
+                                <span className="text-[10px] text-slate-400">Stok: {formatNumber(vStock)}</span>
                               </div>
                             </div>
                           </div>
@@ -1494,7 +1494,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 removeVariant(index)
                               }}
                               disabled={variants.length <= 1}
-                              className="h-6 w-6 p-0 text-slate-600 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30"
+                              className="h-6 w-6 p-0 text-slate-400 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30"
                             >
                               <Trash2 className="h-3 w-3" />
                             </Button>
@@ -1522,7 +1522,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 aria-required="true"
                                 aria-invalid={!!(touched[`variant-${index}-name`] && errors[`variant-${index}-name`])}
                                 className={cn(
-                                  "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border",
+                                  "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border",
                                   touched[`variant-${index}-name`] && errors[`variant-${index}-name`] && "border-red-500/50 focus-visible:ring-red-500/30 focus-visible:border-red-500/50"
                                 )}
                               />
@@ -1540,7 +1540,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 value={variant.sku}
                                 onChange={(e) => updateVariant(index, 'sku', e.target.value)}
                                 placeholder="Opsional"
-                                className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                                className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                               />
                             </div>
 
@@ -1549,7 +1549,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px] text-slate-500">HPP (Modal)</Label>
                                   <div className="relative">
-                                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-600">Rp</span>
+                                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">Rp</span>
                                     <Input
                                       type="number"
                                       min="0"
@@ -1557,7 +1557,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                       value={variant.hpp}
                                       onChange={(e) => updateVariant(index, 'hpp', e.target.value)}
                                       placeholder="0"
-                                      className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg pl-7 focus-visible:theme-ring focus-visible:theme-border"
+                                      className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg pl-7 focus-visible:theme-ring focus-visible:theme-border"
                                     />
                                   </div>
                                 </div>
@@ -1566,7 +1566,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 <div className="space-y-1.5">
                                   <Label className="text-[10px] text-slate-500">HPP (Auto)</Label>
                                   <div className="bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 h-9 flex items-center justify-between">
-                                    <span className="text-[11px] text-slate-600">dari komposisi</span>
+                                    <span className="text-[11px] text-slate-400">dari komposisi</span>
                                     <span className="text-xs font-medium theme-text">{formatCurrency(getVariantAutoHpp(index))}</span>
                                   </div>
                                 </div>
@@ -1576,7 +1576,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                   Harga Jual <span className="text-red-400">*</span>
                                 </Label>
                                 <div className="relative">
-                                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-600">Rp</span>
+                                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">Rp</span>
                                   <Input
                                     type="number"
                                     min="0"
@@ -1589,7 +1589,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                     aria-required="true"
                                     aria-invalid={!!(touched[`variant-${index}-price`] && errors[`variant-${index}-price`])}
                                     className={cn(
-                                      "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg pl-7 focus-visible:theme-ring focus-visible:theme-border",
+                                      "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg pl-7 focus-visible:theme-ring focus-visible:theme-border",
                                       touched[`variant-${index}-price`] && errors[`variant-${index}-price`] && "border-red-500/50 focus-visible:ring-red-500/30 focus-visible:border-red-500/50"
                                     )}
                                   />
@@ -1610,12 +1610,12 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                   onChange={(e) => updateVariant(index, 'stock', e.target.value)}
                                   placeholder="0"
                                   className={cn(
-                                    "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border",
+                                    "bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border",
                                     hasComposition && getVariantMaxStock(index) !== Infinity && Number(variant.stock) > getVariantMaxStock(index) && "border-amber-500/50"
                                   )}
                                 />
                                 {hasComposition && getVariantMaxStock(index) !== Infinity && (
-                                  <p className={cn("text-[9px]", Number(variant.stock) > getVariantMaxStock(index) ? "text-amber-400" : "text-slate-600")}>
+                                  <p className={cn("text-[9px]", Number(variant.stock) > getVariantMaxStock(index) ? "text-amber-400" : "text-slate-400")}>
                                     Maks. {getVariantMaxStock(index)}
                                   </p>
                                 )}
@@ -1628,7 +1628,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                 <span className="text-[10px] text-slate-500">Keuntungan</span>
                                 <div className="flex items-center gap-2">
                                   <span className="text-[11px] font-medium theme-text">{formatCurrency(vPrice - effectiveHpp)}</span>
-                                  <span className="text-[10px] text-slate-600">
+                                  <span className="text-[10px] text-slate-400">
                                     ({(((vPrice - effectiveHpp) / vPrice) * 100).toFixed(1)}%)
                                   </span>
                                 </div>
@@ -1645,7 +1645,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
 
                                 {/* Auto HPP per variant */}
                                 <div className="bg-white/[0.03] border border-white/[0.04] rounded-lg p-2 flex items-center justify-between">
-                                  <span className="text-[10px] text-slate-600">HPP otomatis</span>
+                                  <span className="text-[10px] text-slate-400">HPP otomatis</span>
                                   <span className="text-[11px] font-medium theme-text">{formatCurrency(getVariantAutoHpp(index))}</span>
                                 </div>
 
@@ -1654,7 +1654,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                   <div key={comp.inventoryItemId} className="bg-white/[0.03] border border-white/[0.04] rounded-lg p-2 space-y-1.5">
                                     <div className="flex items-center justify-between">
                                       <span className="text-[10px] text-slate-300 truncate">{comp.inventoryItemName}</span>
-                                      <button type="button" onClick={() => removeVariantComposition(index, cIdx)} className="text-slate-600 hover:text-red-400">
+                                      <button type="button" onClick={() => removeVariantComposition(index, cIdx)} className="text-slate-400 hover:text-red-400">
                                         <X className="h-3 w-3" />
                                       </button>
                                     </div>
@@ -1667,7 +1667,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                                       <span className="text-[10px] text-slate-500 w-10 text-right">{comp.baseUnit}</span>
                                     </div>
                                     {Number(comp.qty) > 0 && comp.avgCost > 0 && (
-                                      <div className="text-[9px] text-slate-600 text-right">
+                                      <div className="text-[9px] text-slate-400 text-right">
                                         {Number(comp.qty)} × {formatCurrency(comp.avgCost)} = {formatCurrency(Number(comp.qty) * comp.avgCost)}
                                       </div>
                                     )}
@@ -1801,7 +1801,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                     <span className="text-sm font-semibold theme-text">{formatCurrency(autoHpp)}</span>
                   </div>
                   {compositions.length > 0 && (
-                    <p className="text-[10px] text-slate-600 mt-1">
+                    <p className="text-[10px] text-slate-400 mt-1">
                       {compositions.length} item × qty = HPP per {form.unit || 'pcs'}
                     </p>
                   )}
@@ -1823,7 +1823,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                           variant="ghost"
                           size="sm"
                           onClick={() => removeComposition(idx)}
-                          className="h-6 w-6 p-0 text-slate-600 hover:text-red-400 hover:bg-red-500/10"
+                          className="h-6 w-6 p-0 text-slate-400 hover:text-red-400 hover:bg-red-500/10"
                         >
                           <X className="h-3 w-3" />
                         </Button>
@@ -1837,14 +1837,14 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                             value={comp.qty}
                             onChange={(e) => updateCompositionQty(idx, e.target.value)}
                             placeholder="0"
-                            className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-600 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border"
+                            className="bg-white/[0.05] border-white/[0.08] text-white placeholder:text-slate-400 h-9 text-xs rounded-lg focus-visible:theme-ring focus-visible:theme-border"
                           />
                         </div>
                         <span className="text-xs text-slate-400 w-12 text-right flex-shrink-0">{comp.baseUnit}</span>
                       </div>
                       {Number(comp.qty) > 0 && comp.avgCost > 0 && (
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-slate-600">
+                          <span className="text-[10px] text-slate-400">
                             {Number(comp.qty)} {comp.baseUnit} × {formatCurrency(comp.avgCost)}
                           </span>
                           <span className="text-[10px] font-medium text-slate-400">
@@ -1877,7 +1877,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                       ))}
                   </select>
                   {inventoryItems.length === 0 && (
-                    <p className="text-[10px] text-slate-600">Belum ada item. Tambahkan di halaman Pembelian → Inventory.</p>
+                    <p className="text-[10px] text-slate-400">Belum ada item. Tambahkan di halaman Pembelian → Inventory.</p>
                   )}
                 </div>
 
@@ -1908,7 +1908,7 @@ export default function ProductFormDialog({ open, onOpenChange, product, onSaved
                   : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] disabled:opacity-50 disabled:cursor-not-allowed"
               )}
             >
-              {discardConfirmMode ? '⚠ Yakin Buang?' : 'Batal'}
+              {discardConfirmMode ? 'Yakin Buang?' : 'Batal'}
             </Button>
             <Button
               type="submit"

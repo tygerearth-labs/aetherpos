@@ -32,6 +32,7 @@ import {
   ResponsiveDialogDescription,
 } from '@/components/ui/responsive-dialog'
 import { Pagination } from '@/components/shared/pagination'
+import { EmptyState } from '@/components/shared/state-components'
 import {
   Activity,
   ArrowDownToLine,
@@ -292,11 +293,11 @@ export default function InventoryMovementPage() {
   const LoadingSkeleton = () => (
     <div className="space-y-4">
       {/* Summary cards skeleton */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton
             key={i}
-            className="h-20 bg-zinc-900/50 rounded-xl"
+            className={i === 0 ? 'h-20 bg-zinc-900/50 rounded-2xl col-span-2 lg:col-span-6' : 'h-20 bg-zinc-900/50 rounded-2xl lg:col-span-3'}
           />
         ))}
       </div>
@@ -347,29 +348,29 @@ export default function InventoryMovementPage() {
         <LoadingSkeleton />
       ) : (
         <>
-          {/* ── Summary Cards ── */}
+          {/* ── Summary Cards — UX AUDIT (Bento rollout): hero = Pergerakan. ── */}
           <motion.div
             variants={itemVariants}
-            className="grid grid-cols-3 gap-3"
+            className="grid grid-cols-2 lg:grid-cols-12 gap-3"
           >
-            {/* Total Pergerakan */}
-            <div className="bg-zinc-900/50 border border-zinc-800/60 rounded-xl p-4">
+            {/* Total Pergerakan (hero) */}
+            <div className="bento-tile p-4 col-span-2 lg:col-span-6">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center">
                   <Activity className="h-3.5 w-3.5 text-emerald-400" />
                 </div>
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">
+                <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">
                   Pergerakan
                 </span>
               </div>
               <p className="text-lg font-bold text-zinc-100 tabular-nums">
                 {formatNumber(totalMovements)}
               </p>
-              <p className="text-[10px] text-zinc-500 mt-0.5">total pergerakan</p>
+              <p className="text-[10px] text-zinc-400 mt-0.5">total pergerakan</p>
             </div>
 
             {/* Stok Masuk */}
-            <div className="bg-zinc-900/50 border border-zinc-800/60 rounded-xl p-4">
+            <div className="bento-tile p-4 lg:col-span-3">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center">
                   <ArrowDownToLine className="h-3.5 w-3.5 text-sky-400" />
@@ -381,11 +382,11 @@ export default function InventoryMovementPage() {
               <p className="text-lg font-bold text-emerald-400 tabular-nums">
                 +{formatNumber(totalStockIn)}
               </p>
-              <p className="text-[10px] text-zinc-500 mt-0.5">total stok masuk</p>
+              <p className="text-[10px] text-zinc-400 mt-0.5">total stok masuk</p>
             </div>
 
             {/* Stok Keluar */}
-            <div className="bg-zinc-900/50 border border-zinc-800/60 rounded-xl p-4">
+            <div className="bento-tile p-4 lg:col-span-3">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center">
                   <ArrowUpFromLine className="h-3.5 w-3.5 text-rose-400" />
@@ -397,7 +398,7 @@ export default function InventoryMovementPage() {
               <p className="text-lg font-bold text-rose-400 tabular-nums">
                 -{formatNumber(totalStockOut)}
               </p>
-              <p className="text-[10px] text-zinc-500 mt-0.5">total stok keluar</p>
+              <p className="text-[10px] text-zinc-400 mt-0.5">total stok keluar</p>
             </div>
           </motion.div>
 
@@ -521,26 +522,19 @@ export default function InventoryMovementPage() {
 
           {/* ── Content Area ── */}
           {movements.length === 0 ? (
-            <motion.div
-              variants={itemVariants}
-              className="rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-8 text-center"
-            >
-              <Package className="h-8 w-8 text-zinc-700 mx-auto mb-3" />
-              <p className="text-xs text-zinc-500">
-                {hasActiveFilters
-                  ? 'Tidak ada pergerakan yang cocok dengan filter'
-                  : 'Belum ada pergerakan stok'}
-              </p>
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClearAllFilters}
-                  className="mt-3 text-zinc-500 hover:text-zinc-300 text-xs h-7"
-                >
-                  Reset semua filter
-                </Button>
-              )}
+            // UX AUDIT FIX (W1): unified EmptyState with filter-reset CTA.
+            <motion.div variants={itemVariants}>
+              <EmptyState
+                icon={<Package className="h-10 w-10" />}
+                title={hasActiveFilters ? 'Tidak ada pergerakan yang cocok' : 'Belum ada pergerakan stok'}
+                description={hasActiveFilters
+                  ? 'Tidak ada pergerakan untuk filter yang dipilih. Coba ubah jenis pergerakan atau rentang tanggal.'
+                  : 'Riwayat masuk/keluar stok akan tercatat otomatis setiap ada transaksi, restock, atau penyesuaian.'}
+                primaryAction={hasActiveFilters
+                  ? { label: 'Reset Semua Filter', onClick: handleClearAllFilters, icon: <RotateCcw className="h-4 w-4" /> }
+                  : undefined}
+                className="rounded-2xl"
+              />
             </motion.div>
           ) : (
             <motion.div variants={itemVariants}>

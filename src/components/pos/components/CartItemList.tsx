@@ -24,6 +24,12 @@ import React, { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Minus, Plus, X, Pencil, Package } from 'lucide-react'
 
+/** Colored status dot — UX AUDIT (S1): replaces emoji (🔴🟠🟢) so the meaning
+ *  is carried by color + text, renders identically on every OS. */
+function StatusDot({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn('inline-block h-1.5 w-1.5 rounded-full shrink-0', className)} />
+}
+
 /** Cart item shape (mirrors usePosCart CartItem — broadened with sku/unit/price for display) */
 export interface CartItem {
   product: {
@@ -92,9 +98,9 @@ function BatchExpiryBadge({ productId, variantId, batchInfo }: {
   if (!bInfo || !bInfo.batchNumber) return null
   const d = bInfo.daysUntilExpiry
   if (d == null) return null
-  if (d <= 7) return <span className="text-[9px] text-rose-400 leading-none whitespace-nowrap">🔴 Exp {d}h</span>
-  if (d <= 30) return <span className="text-[9px] text-amber-400 leading-none whitespace-nowrap">🟠 Exp {d}h</span>
-  return <span className="text-[9px] text-emerald-400 leading-none whitespace-nowrap">🟢 {bInfo.batchNumber}</span>
+  if (d <= 7) return <span className="inline-flex items-center gap-1 text-[9px] text-rose-400 leading-none whitespace-nowrap"><StatusDot className="bg-rose-400" /> Exp {d}h</span>
+  if (d <= 30) return <span className="inline-flex items-center gap-1 text-[9px] text-amber-400 leading-none whitespace-nowrap"><StatusDot className="bg-amber-400" /> Exp {d}h</span>
+  return <span className="inline-flex items-center gap-1 text-[9px] text-emerald-400 leading-none whitespace-nowrap"><StatusDot className="bg-emerald-400" /> {bInfo.batchNumber}</span>
 }
 
 /**
@@ -110,7 +116,7 @@ function ProductImage({ src, alt, size }: { src?: string | null; alt: string; si
   if (!src || errored) {
     return (
       <div className={cn(dimensions, 'shrink-0 bg-white/[0.04] flex items-center justify-center')}>
-        <Package className={cn(iconSize, 'text-slate-600')} strokeWidth={1.5} />
+        <Package className={cn(iconSize, 'text-slate-400')} strokeWidth={1.5} />
       </div>
     )
   }
@@ -225,12 +231,12 @@ function CartItemRow({
             onClick={() => props.onStartEditPrice(itemKey, effectivePrice)}
           >
             {displaySku && (
-              <span className={cn('text-slate-600 truncate', compact ? 'text-[9px]' : 'text-[10px]')}>
+              <span className={cn('text-slate-400 truncate', compact ? 'text-[9px]' : 'text-[10px]')}>
                 {displaySku} ·
               </span>
             )}
             {hasCustomPrice && (
-              <span className={cn('line-through text-slate-600 tabular-nums', compact ? 'text-[9px]' : 'text-[10px]')}>
+              <span className={cn('line-through text-slate-400 tabular-nums', compact ? 'text-[9px]' : 'text-[10px]')}>
                 {props.formatCurrency(unitPrice)}
               </span>
             )}
@@ -241,16 +247,16 @@ function CartItemRow({
             )}>
               {props.formatCurrency(effectivePrice)}{unit ? `/${unit}` : ''}
             </span>
-            <Pencil className="h-2.5 w-2.5 text-slate-600 opacity-0 group-hover/price:opacity-100 transition-opacity shrink-0" strokeWidth={1.5} />
+            <Pencil className="h-2.5 w-2.5 text-slate-400 opacity-0 group-hover/price:opacity-100 transition-opacity shrink-0" strokeWidth={1.5} />
           </button>
         ) : (
           /* Static unit price — muted, smaller */
           <div className={cn('flex items-center gap-1 mt-0.5 max-w-full', compact ? 'text-[9px]' : 'text-[10px]')}>
             {displaySku && (
-              <span className="text-slate-600 truncate">{displaySku} ·</span>
+              <span className="text-slate-400 truncate">{displaySku} ·</span>
             )}
             {hasCustomPrice && (
-              <span className="line-through text-slate-600 tabular-nums">
+              <span className="line-through text-slate-400 tabular-nums">
                 {props.formatCurrency(unitPrice)}
               </span>
             )}
@@ -335,7 +341,7 @@ function CartItemRow({
         <button
           onClick={() => props.onRemoveFromCart(item.product.id, item.variant?.id)}
           className={cn(
-            'flex items-center justify-center text-slate-600 hover:text-red-400 transition-colors',
+            'flex items-center justify-center text-slate-400 hover:text-red-400 transition-colors',
             compact ? 'h-5 w-5' : 'h-6 w-6',
           )}
           aria-label="Hapus item"

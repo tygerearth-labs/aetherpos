@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatTimestampID } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import {
   ResponsiveDialog,
@@ -322,8 +322,7 @@ function generateWhatsAppReceiptText(props: {
   } = props
 
   const now = new Date()
-  const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' })
-  const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const dateStr = formatTimestampID(now)
 
   const lines: string[] = []
 
@@ -338,7 +337,7 @@ function generateWhatsAppReceiptText(props: {
   // and NO large watermark/banner on the WhatsApp text (requirement 2–3).
   const contract = deriveContractDisplay(checkoutResult.syncStatus, checkoutResult.invoiceNumber)
   lines.push(`${contract.receiptLabel}: ${checkoutResult.invoiceNumber}`)
-  lines.push(`Tanggal: ${dateStr} ${timeStr}`)
+  lines.push(`Tanggal: ${dateStr}`)
   lines.push(`Customer: ${selectedCustomer ? selectedCustomer.name : 'Walk-in'}`)
   lines.push('')
 
@@ -439,7 +438,7 @@ export function ReceiptDialog({
 
   const formatReceiptDateTime = () => {
     const now = new Date()
-    return `${now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+    return formatTimestampID(now)
   }
 
   // Print handler — supports double receipt

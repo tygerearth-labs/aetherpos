@@ -371,7 +371,7 @@ function UploadView({
                   <Upload className="h-5 w-5 text-slate-400" />
                 </div>
                 <span className="text-xs text-slate-300 font-medium">Klik atau drag file ke sini</span>
-                <span className="text-[10px] text-slate-600">.xlsx, .xls, .csv · maks 5 MB</span>
+                <span className="text-[10px] text-slate-400">.xlsx, .xls, .csv · maks 5 MB</span>
               </div>
             )}
           </div>
@@ -404,7 +404,7 @@ function UploadView({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-medium text-slate-400">Preview (5 baris pertama)</span>
-              <span className="text-[10px] text-slate-600">{rows.length} total baris</span>
+              <span className="text-[10px] text-slate-400">{rows.length} total baris</span>
             </div>
             <div className="rounded-xl border border-white/[0.06] overflow-hidden">
               <div className="max-h-44 overflow-y-auto aether-scroll">
@@ -422,7 +422,7 @@ function UploadView({
                   <tbody>
                     {rows.slice(0, 5).map((r) => (
                       <tr key={r.rowIndex} className="border-t border-white/[0.04] hover:bg-white/[0.02]">
-                        <td className="px-2.5 py-1.5 text-slate-600">{r.rowIndex}</td>
+                        <td className="px-2.5 py-1.5 text-slate-400">{r.rowIndex}</td>
                         {adapter.templateColumns.slice(0, 6).map((c) => (
                           <td key={c.key} className="px-2.5 py-1.5 text-slate-300 truncate max-w-[110px]">
                             {String(r.data[c.key] ?? '').slice(0, 30) || <span className="text-slate-700">—</span>}
@@ -450,7 +450,7 @@ function UploadView({
 
       {/* Footer */}
       <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-white/[0.06] bg-white/[0.01]">
-        <span className="text-[10px] text-slate-600 hidden sm:inline-flex items-center gap-1.5">
+        <span className="text-[10px] text-slate-400 hidden sm:inline-flex items-center gap-1.5">
           <Layers className="h-3 w-3" />
           Diproses bertahap di latar belakang · aman dilanjutkan jika terputus
         </span>
@@ -651,7 +651,7 @@ function JobView({
             <ul className="text-[10px] text-slate-400 space-y-0.5">
               {job.summary.details.map((d, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-slate-600 mt-0.5">•</span>
+                  <span className="text-slate-400 mt-0.5">•</span>
                   <span>{d}</span>
                 </li>
               ))}
@@ -664,7 +664,7 @@ function JobView({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-medium text-slate-400">Batch ({batches.length})</span>
-              <span className="text-[10px] text-slate-600">{batches.filter((b) => b.status === 'completed').length} selesai</span>
+              <span className="text-[10px] text-slate-400">{batches.filter((b) => b.status === 'completed').length} selesai</span>
             </div>
             <div className="rounded-xl border border-white/[0.06] divide-y divide-white/[0.04] overflow-hidden">
               <div className="max-h-40 overflow-y-auto aether-scroll">
@@ -681,7 +681,7 @@ function JobView({
                       {b.status === 'failed' && (b.error || 'Gagal')}
                       {b.status === 'queued' && 'Antri'}
                     </span>
-                    {b.durationMs > 0 && <span className="text-slate-600 tabular-nums shrink-0">{(b.durationMs / 1000).toFixed(1)}s</span>}
+                    {b.durationMs > 0 && <span className="text-slate-400 tabular-nums shrink-0">{(b.durationMs / 1000).toFixed(1)}s</span>}
                   </div>
                 ))}
               </div>
@@ -810,7 +810,7 @@ function ProgressHero({
           </span>
           {isProcessing && etaMs > 0 && (
             <>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-400">·</span>
               <span>ETA <span className={`text-${accent}-400 font-medium`}>{formatEta(etaMs)}</span></span>
             </>
           )}

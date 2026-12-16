@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { toast } from 'sonner'
-import { formatCurrency, formatNumber, formatDate } from '@/lib/format'
+import { formatCurrency, formatNumber, formatDate, formatDateID } from '@/lib/format'
 import {
   isSameUnit,
   resolveConversionUnit,
@@ -3106,7 +3106,7 @@ export default function PurchasePage() {
         if (res.status === 403) {
           toast.error('Fitur ini hanya tersedia untuk akun Pro ke atas')
         } else if (res.status === 400) {
-          toast.error(`Error file: ${errorMsg}`)
+          toast.error(`Gagal membaca file: ${errorMsg}`)
         } else if (res.status === 408) {
           toast.error(errorMsg || 'Timeout: Proses terlalu lama')
         } else if (res.status === 503) {
@@ -4106,7 +4106,7 @@ export default function PurchasePage() {
                     {poExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" /> : <Download className="h-3.5 w-3.5 text-slate-500" />}
                     <div className="flex-1">
                       <span>Export Excel</span>
-                      <p className="text-[10px] text-slate-600">{poExporting ? 'Mengunduh...' : 'Download data PO'}</p>
+                      <p className="text-[10px] text-slate-400">{poExporting ? 'Mengunduh...' : 'Download data PO'}</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
@@ -4114,14 +4114,14 @@ export default function PurchasePage() {
                     <Upload className="h-3.5 w-3.5 text-slate-500 group-hover:text-emerald-400 transition-colors" />
                     <div className="flex-1">
                       <span>Tambah PO Excel</span>
-                      <p className="text-[10px] text-slate-600">Buat banyak PO sekaligus dari file Excel</p>
+                      <p className="text-[10px] text-slate-400">Buat banyak PO sekaligus dari file Excel</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => openBulkDialog('purchase:edit')} className="flex items-center gap-2.5 px-3 py-2.5 text-xs text-slate-300 hover:bg-white/[0.04] hover:text-white rounded-lg cursor-pointer focus:bg-white/[0.04] focus:text-white group">
                     <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                     <div className="flex-1">
                       <span>Edit PO Excel</span>
-                      <p className="text-[10px] text-slate-600">Perbarui banyak PO sekaligus dari file Excel</p>
+                      <p className="text-[10px] text-slate-400">Perbarui banyak PO sekaligus dari file Excel</p>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -4134,22 +4134,22 @@ export default function PurchasePage() {
                 <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                   <p className="text-[10px] text-slate-500 mb-1">Total Pembelian</p>
                   <p className="text-sm font-bold text-white">{formatCurrency(purchaseSummary.totalPurchaseNominal)}</p>
-                  <p className="text-[10px] text-slate-600">{purchaseSummary.totalPurchaseCount} transaksi</p>
+                  <p className="text-[10px] text-slate-400">{purchaseSummary.totalPurchaseCount} transaksi</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                   <p className="text-[10px] text-slate-500 mb-1">Nilai Inventory</p>
                   <p className="text-sm font-bold text-white">{formatCurrency(purchaseSummary.totalInventoryNominal)}</p>
-                  <p className="text-[10px] text-slate-600">{purchaseSummary.totalInventoryItems} jenis item</p>
+                  <p className="text-[10px] text-slate-400">{purchaseSummary.totalInventoryItems} jenis item</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                   <p className="text-[10px] text-slate-500 mb-1">Rasio Bulan Ini</p>
                   <p className={cn('text-sm font-bold', purchaseSummary.monthRatio > 70 ? 'text-amber-400' : 'text-emerald-400')}>{purchaseSummary.monthRatio}%</p>
-                  <p className="text-[10px] text-slate-600">pembelian / revenue</p>
+                  <p className="text-[10px] text-slate-400">pembelian / revenue</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                   <p className="text-[10px] text-slate-500 mb-1">Rasio Total</p>
                   <p className={cn('text-sm font-bold', purchaseSummary.overallRatio > 70 ? 'text-amber-400' : 'text-emerald-400')}>{purchaseSummary.overallRatio}%</p>
-                  <p className="text-[10px] text-slate-600">pembelian / revenue</p>
+                  <p className="text-[10px] text-slate-400">pembelian / revenue</p>
                 </div>
               </div>
             )}
@@ -4213,7 +4213,7 @@ export default function PurchasePage() {
                           <div key={s.n} className="relative rounded-md bg-white/[0.02] border border-white/[0.04] px-2.5 py-2">
                             <p className="text-[10px] font-medium text-slate-200">{s.n}</p>
                             <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">{s.d}</p>
-                            {i < 3 && <ArrowRight className="hidden sm:block h-3 w-3 text-slate-600 absolute -right-[7px] top-1/2 -translate-y-1/2 z-10" />}
+                            {i < 3 && <ArrowRight className="hidden sm:block h-3 w-3 text-slate-400 absolute -right-[7px] top-1/2 -translate-y-1/2 z-10" />}
                           </div>
                         ))}
                       </div>
@@ -4272,15 +4272,15 @@ export default function PurchasePage() {
                         <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-1">Aturan Main Fitur Excel</p>
                         <ul className="text-[11px] text-slate-400 space-y-1.5">
                           <li className="flex items-start gap-2">
-                            <span className="text-slate-600 mt-1">—</span>
+                            <span className="text-slate-400 mt-1">—</span>
                             <span>Selalu <span className="text-slate-200 font-medium">unduh template dulu</span> supaya kolom sesuai &amp; data terbaca sistem</span>
                           </li>
                           <li className="flex items-start gap-2">
-                            <span className="text-slate-600 mt-1">—</span>
+                            <span className="text-slate-400 mt-1">—</span>
                             <span>Proses berjalan di latar belakang — boleh pindah halaman, progress tampil di pojok layar</span>
                           </li>
                           <li className="flex items-start gap-2">
-                            <span className="text-slate-600 mt-1">—</span>
+                            <span className="text-slate-400 mt-1">—</span>
                             <span>Baris yang gagal bisa diunduh sebagai laporan error, diperbaiki, lalu diupload ulang <span className="text-slate-200 font-medium">tanpa mengulang baris yang sudah sukses</span></span>
                           </li>
                         </ul>
@@ -4402,15 +4402,15 @@ export default function PurchasePage() {
                     <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-2">Tips</p>
                     <ul className="text-[11px] text-slate-400 space-y-1.5">
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-1">—</span>
+                        <span className="text-slate-400 mt-1">—</span>
                         <span>Scan barcode langsung dari input bar, tidak perlu tekan Enter</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-1">—</span>
+                        <span className="text-slate-400 mt-1">—</span>
                         <span>Pisahkan beberapa nama item dengan <code className="px-1 py-0.5 rounded bg-white/[0.06] text-slate-200 text-[10px] font-mono">koma</code> untuk tambah sekaligus</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-1">—</span>
+                        <span className="text-slate-400 mt-1">—</span>
                         <span>Item baru muncul dengan badge <span className="text-amber-400 font-medium">Baru</span>, bisa diganti sebelum simpan</span>
                       </li>
                       <li className="flex items-start gap-2">
@@ -4444,10 +4444,10 @@ export default function PurchasePage() {
                         <TableCell colSpan={7} className="text-center py-16">
                           <div className="flex flex-col items-center">
                             <div className="w-12 h-12 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3">
-                              <ShoppingCart className="h-6 w-6 text-slate-600" />
+                              <ShoppingCart className="h-6 w-6 text-slate-400" />
                             </div>
                             <p className="text-sm text-slate-400 mb-1">Belum ada pembelian</p>
-                            <p className="text-xs text-slate-600 mb-4">Catat pembelian pertama untuk mulai melacak stok</p>
+                            <p className="text-xs text-slate-400 mb-4">Catat pembelian pertama untuk mulai melacak stok</p>
                             <Button
                               size="sm"
                               onClick={() => { resetPoCreateForm(); openPoCreate() }}
@@ -4487,7 +4487,7 @@ export default function PurchasePage() {
                                 )}
                               </div>
                             ) : (
-                              <span className="text-slate-600">-</span>
+                              <span className="text-slate-400">-</span>
                             )}
                           </TableCell>
                           <TableCell className="text-xs text-slate-300 text-right">{po.itemCount ?? po._count?.items ?? 0}</TableCell>
@@ -4508,7 +4508,7 @@ export default function PurchasePage() {
                                 className={cn(
                                   "h-7 px-2 transition-colors",
                                   !poSafety.canEdit
-                                    ? "text-slate-600 cursor-not-allowed"
+                                    ? "text-slate-400 cursor-not-allowed"
                                     : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
                                 )}
                                 onClick={() => {
@@ -4594,10 +4594,10 @@ export default function PurchasePage() {
                   <CardContent className="py-12 text-center">
                     <div className="flex flex-col items-center">
                       <div className="w-14 h-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3">
-                        <ShoppingCart className="h-7 w-7 text-slate-600" />
+                        <ShoppingCart className="h-7 w-7 text-slate-400" />
                       </div>
                       <p className="text-sm text-slate-400 mb-1 font-medium">Belum ada pembelian</p>
-                      <p className="text-xs text-slate-600 mb-4">Catat pembelian pertama untuk mulai melacak stok</p>
+                      <p className="text-xs text-slate-400 mb-4">Catat pembelian pertama untuk mulai melacak stok</p>
                       <Button
                         size="sm"
                         onClick={() => { resetPoCreateForm(); openPoCreate() }}
@@ -4848,7 +4848,7 @@ export default function PurchasePage() {
                       {invExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" /> : <Download className="h-3.5 w-3.5 text-emerald-500" />}
                       <div className="flex-1">
                         <span>Export Excel</span>
-                        <p className="text-[10px] text-slate-600">{invExporting ? 'Mengunduh...' : 'Download data inventory'}</p>
+                        <p className="text-[10px] text-slate-400">{invExporting ? 'Mengunduh...' : 'Download data inventory'}</p>
                       </div>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
@@ -4856,7 +4856,7 @@ export default function PurchasePage() {
                       <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                       <div className="flex-1">
                         <span>Edit Bahan Excel</span>
-                        <p className="text-[10px] text-slate-600">Perbarui info banyak bahan sekaligus</p>
+                        <p className="text-[10px] text-slate-400">Perbarui info banyak bahan sekaligus</p>
                       </div>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -4867,7 +4867,7 @@ export default function PurchasePage() {
               <div className="hidden md:flex flex-wrap items-center gap-2">
                 {/* Category Filter Group */}
                 <div className="flex items-center gap-1.5 bg-white/[0.02] border border-white/[0.06] rounded-xl p-1 pr-2">
-                  <span className="text-[10px] text-slate-600 uppercase tracking-wider pl-2 font-medium">Kategori</span>
+                  <span className="text-[10px] text-slate-400 uppercase tracking-wider pl-2 font-medium">Kategori</span>
                   <Select value={invCategoryFilter} onValueChange={(v) => { setInvCategoryFilter(v); setInvPage(1); setSelectedInvIds(new Set()) }}>
                     <SelectTrigger className="bg-white/[0.04] border-white/[0.06] text-white text-xs h-7 w-auto min-w-[100px] rounded-lg shadow-none focus:ring-0">
                       <SelectValue placeholder="Semua" />
@@ -4933,7 +4933,7 @@ export default function PurchasePage() {
                     onClick={() => { setWasteReportOpen(true); setWasteReportData(null) }}
                   >
                     <Flame className="h-3 w-3" />
-                    <span className="hidden md:inline">Waste Report</span>
+                    <span className="hidden md:inline">Laporan Stok Rusak</span>
                   </Button>
                   
                   <DropdownMenu>
@@ -4949,7 +4949,7 @@ export default function PurchasePage() {
                         {invExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" /> : <Download className="h-3.5 w-3.5 text-emerald-500" />}
                         <div className="flex-1">
                           <span>Export Excel</span>
-                          <p className="text-[10px] text-slate-600">{invExporting ? 'Mengunduh...' : 'Download data inventory'}</p>
+                          <p className="text-[10px] text-slate-400">{invExporting ? 'Mengunduh...' : 'Download data inventory'}</p>
                         </div>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
@@ -4957,7 +4957,7 @@ export default function PurchasePage() {
                         <FilePenLine className="h-3.5 w-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
                         <div className="flex-1">
                           <span>Edit Bahan Excel</span>
-                          <p className="text-[10px] text-slate-600">Perbarui info banyak bahan sekaligus</p>
+                          <p className="text-[10px] text-slate-400">Perbarui info banyak bahan sekaligus</p>
                         </div>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -5011,7 +5011,7 @@ export default function PurchasePage() {
                   },
                   {
                     key: 'waste',
-                    label: 'Waste Report',
+                    label: 'Laporan Stok Rusak',
                     icon: <Flame className="h-4 w-4" />,
                     onClick: () => { setWasteReportOpen(true); setWasteReportData(null) },
                   },
@@ -5221,7 +5221,7 @@ export default function PurchasePage() {
                         { icon: <FilePenLine className="h-3.5 w-3.5 text-slate-400" />, t: 'Edit Bahan Excel', d: 'Rapikan data banyak bahan sekaligus (nama, SKU, kategori, satuan, alert) lewat template Excel. Jumlah stok tidak diubah di sini — koreksi stok lewat Stock Opname / Adjustment.' },
                         { icon: <Tags className="h-3.5 w-3.5 text-slate-400" />, t: 'Kelola Kategori', d: 'Buat / ubah / hapus kelompok bahan supaya mudah dicari.' },
                         { icon: <Hash className="h-3.5 w-3.5 text-slate-400" />, t: 'Cari Batch', d: 'Lacak nomor batch tertentu: sisa stok, tanggal kadaluarsa, dan dari pembelian mana.' },
-                        { icon: <Flame className="h-3.5 w-3.5 text-slate-400" />, t: 'Waste Report', d: 'Lihat nilai kerugian barang rusak / kadaluarsa dalam periode tertentu.' },
+                        { icon: <Flame className="h-3.5 w-3.5 text-slate-400" />, t: 'Laporan Stok Rusak', d: 'Lihat nilai kerugian barang rusak / kadaluarsa dalam periode tertentu.' },
                         { icon: <Archive className="h-3.5 w-3.5 text-slate-400" />, t: 'Toggle Nonaktif', d: 'Tampilkan bahan yang diarsipkan (sudah tidak dipakai tapi punya riwayat).' },
                       ].map((m) => (
                         <div key={m.t} className="flex items-start gap-2.5">
@@ -5240,15 +5240,15 @@ export default function PurchasePage() {
                     <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-2">Catatan</p>
                     <ul className="text-[11px] text-slate-400 space-y-1.5">
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-0.5">—</span>
+                        <span className="text-slate-400 mt-0.5">—</span>
                         <span>Kolom <code className="px-1 py-0.5 rounded bg-white/[0.06] text-slate-200 text-[10px] font-mono">Digunakan</code> = jumlah produk yang memakai item ini</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-0.5">—</span>
+                        <span className="text-slate-400 mt-0.5">—</span>
                         <span>HPP selalu dihitung otomatis — tidak bisa di-edit manual</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-slate-600 mt-0.5">—</span>
+                        <span className="text-slate-400 mt-0.5">—</span>
                         <span>Item nonaktif tetap muncul di laporan tapi tersembunyi di tabel utama</span>
                       </li>
                     </ul>
@@ -5472,7 +5472,7 @@ export default function PurchasePage() {
                               </div>
                               <h3 className="text-base font-semibold text-white mb-1.5">Inventory Kosong</h3>
                               <p className="text-sm text-slate-400 mb-1 text-center leading-relaxed">Belum ada item di inventory</p>
-                              <p className="text-xs text-slate-600 mb-5 text-center leading-relaxed">Buat pembelian pertama untuk mulai menambah stok dan bahan baku</p>
+                              <p className="text-xs text-slate-400 mb-5 text-center leading-relaxed">Buat pembelian pertama untuk mulai menambah stok dan bahan baku</p>
                               <Button
                                 size="sm"
                                 onClick={() => { resetPoCreateForm(); openPoCreate() }}
@@ -5591,7 +5591,7 @@ export default function PurchasePage() {
                                     {item.category.name}
                                   </Badge>
                                 ) : (
-                                  <span className="text-[10px] text-slate-600 italic">Tanpa kategori</span>
+                                  <span className="text-[10px] text-slate-400 italic">Tanpa kategori</span>
                                 )}
                               </TableCell>
                               <TableCell className="text-right">
@@ -5608,7 +5608,7 @@ export default function PurchasePage() {
                               </TableCell>
                               <TableCell className="text-right">
                                 <span className="text-xs text-slate-400 tabular-nums">
-                                  {formatCurrency(item.avgCost)}<span className="text-slate-600">/{item.baseUnit}</span>
+                                  {formatCurrency(item.avgCost)}<span className="text-slate-400">/{item.baseUnit}</span>
                                 </span>
                               </TableCell>
                               <TableCell className="text-right">
@@ -5621,7 +5621,7 @@ export default function PurchasePage() {
                                   'inline-flex items-center justify-center min-w-[24px] h-6 rounded-md text-xs tabular-nums font-medium',
                                   (item._count?.compositions ?? 0) > 0
                                     ? 'bg-violet-500/15 text-violet-400'
-                                    : 'text-slate-600'
+                                    : 'text-slate-400'
                                 )}>
                                   {item._count?.compositions ?? 0}
                                 </span>
@@ -5693,10 +5693,10 @@ export default function PurchasePage() {
                   <div className="py-10 px-5 text-center">
                     <div className="flex flex-col items-center">
                       <div className="w-14 h-14 rounded-xl bg-white/[0.04] flex items-center justify-center mb-3">
-                        <PackageOpen className="h-7 w-7 text-slate-600" />
+                        <PackageOpen className="h-7 w-7 text-slate-400" />
                       </div>
                       <p className="text-sm text-slate-400 mb-1 font-medium">Inventory Kosong</p>
-                      <p className="text-xs text-slate-600 mb-4">Buat pembelian pertama untuk menambah stok</p>
+                      <p className="text-xs text-slate-400 mb-4">Buat pembelian pertama untuk menambah stok</p>
                       <Button
                         size="sm"
                         onClick={() => { resetPoCreateForm(); openPoCreate() }}
@@ -5815,7 +5815,7 @@ export default function PurchasePage() {
                                   {item.category.name}
                                 </span>
                               ) : (
-                                <span className="text-[10px] text-slate-600 italic">Tanpa kategori</span>
+                                <span className="text-[10px] text-slate-400 italic">Tanpa kategori</span>
                               )}
                               <span className="text-[10px]">•</span>
                               <span className={cn('text-[11px] font-bold tabular-nums', stockValueColorClass(item.stock, item.lowStockAlert))}>
@@ -6007,7 +6007,7 @@ export default function PurchasePage() {
 
               {/* Updated timestamp */}
               {poDetailData.updatedAt && poDetailData.updatedAt !== poDetailData.createdAt && (
-                <p className="text-[10px] text-slate-600 text-center">
+                <p className="text-[10px] text-slate-400 text-center">
                   Diperbarui: {formatDate(poDetailData.updatedAt)}
                 </p>
               )}
@@ -6026,7 +6026,7 @@ export default function PurchasePage() {
                     className={cn(
                       "flex-1 h-8 text-xs gap-1.5",
                       !detailSafety.canEdit
-                        ? "text-slate-600 cursor-not-allowed"
+                        ? "text-slate-400 cursor-not-allowed"
                         : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
                     )}
                     onClick={() => {
@@ -6150,7 +6150,7 @@ export default function PurchasePage() {
                         <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                           Tambah barang satu per satu. Ketik nama atau scan barcode. Cocok untuk pembelian dengan sedikit item.
                         </p>
-                        <div className="flex items-center gap-1.5 mt-2.5 text-[10px] text-slate-600">
+                        <div className="flex items-center gap-1.5 mt-2.5 text-[10px] text-slate-400">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Cepat untuk 1-10 item</span>
                         </div>
@@ -6173,7 +6173,7 @@ export default function PurchasePage() {
                         <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                           Upload file Excel atau paste data dari spreadsheet. Ideal untuk pembelian banyak item sekaligus.
                         </p>
-                        <div className="flex items-center gap-1.5 mt-2.5 text-[10px] text-slate-600">
+                        <div className="flex items-center gap-1.5 mt-2.5 text-[10px] text-slate-400">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Cocok untuk 10+ item</span>
                         </div>
@@ -6221,7 +6221,7 @@ export default function PurchasePage() {
                   <div className="flex items-center gap-1.5">
                     <FileText className="h-3 w-3 text-slate-500" />
                     <label className="text-[11px] text-slate-300 font-medium">Catatan Pembelian</label>
-                    <span className="text-[10px] text-slate-600">(opsional)</span>
+                    <span className="text-[10px] text-slate-400">(opsional)</span>
                   </div>
                   <Textarea
                     value={poCreateNotes}
@@ -6238,7 +6238,7 @@ export default function PurchasePage() {
                   <div className="flex items-center gap-1.5">
                     <Package className="h-3 w-3 text-slate-500" />
                     <label className="text-[11px] text-slate-300 font-medium">Supplier</label>
-                    <span className="text-[10px] text-slate-600">(opsional)</span>
+                    <span className="text-[10px] text-slate-400">(opsional)</span>
                   </div>
                   <SupplierSearchInput
                     value={poCreateSupplierId}
@@ -6459,7 +6459,7 @@ export default function PurchasePage() {
                         </div>
                       ) : (
                         <div
-                          className="w-full flex items-center gap-2 rounded-lg px-3 h-9 border border-dashed border-white/[0.06] text-slate-600"
+                          className="w-full flex items-center gap-2 rounded-lg px-3 h-9 border border-dashed border-white/[0.06] text-slate-400"
                         >
                           <ScanBarcode className="h-3 w-3 shrink-0" />
                           <span className="text-[11px]">Gunakan kolom pencarian di atas untuk cari / scan barang</span>
@@ -6595,7 +6595,7 @@ export default function PurchasePage() {
                         >
                           <Settings2 className="h-3 w-3" />
                           <span>Batch &amp; Kedaluwarsa</span>
-                          <span className="text-slate-600 font-normal ml-1">(opsional)</span>
+                          <span className="text-slate-400 font-normal ml-1">(opsional)</span>
                           <ChevronDown className={cn('h-3 w-3 ml-auto transition-transform duration-200', poCreateAdvancedOpen.has(idx) && 'rotate-180')} />
                         </button>
                         {poCreateAdvancedOpen.has(idx) && (
@@ -6748,7 +6748,7 @@ export default function PurchasePage() {
                     {/* ── Or Divider ── */}
                     <div className="flex items-center gap-3">
                       <div className="flex-1 h-px bg-white/[0.06]" />
-                      <span className="text-[11px] text-slate-600">atau</span>
+                      <span className="text-[11px] text-slate-400">atau</span>
                       <div className="flex-1 h-px bg-white/[0.06]" />
                     </div>
 
@@ -7026,7 +7026,7 @@ export default function PurchasePage() {
                           )
                         })}
                       </div>
-                      <p className="text-[9px] text-slate-600 pt-0.5">HPP final dihitung backend setelah simpan (weighted average untuk item existing).</p>
+                      <p className="text-[9px] text-slate-400 pt-0.5">HPP final dihitung backend setelah simpan (weighted average untuk item existing).</p>
                     </div>
                   )}
                 </div>
@@ -7203,7 +7203,7 @@ export default function PurchasePage() {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="text-[10px] text-slate-600 shrink-0">#{item.row}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0">#{item.row}</span>
                       <span className="text-xs text-slate-200 font-medium truncate">{item.name}</span>
                       {item.sku && <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-white/[0.1] text-slate-500 shrink-0">{item.sku}</Badge>}
                       {item.batch && <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-blue-500/20 text-blue-400/80 bg-blue-500/[0.06] shrink-0 font-mono">B:{item.batch}</Badge>}
@@ -7434,7 +7434,7 @@ export default function PurchasePage() {
               <div className="flex items-center gap-1.5">
                 <FileText className="h-3 w-3 text-slate-500" />
                 <label className="text-[11px] text-slate-300 font-medium">Catatan</label>
-                <span className="text-[10px] text-slate-600">(opsional)</span>
+                <span className="text-[10px] text-slate-400">(opsional)</span>
               </div>
               <Textarea
                 value={poEditNotes}
@@ -7510,7 +7510,7 @@ export default function PurchasePage() {
                             <div className="flex-1">
                               <span className="text-xs text-slate-400">Tap untuk pilih item...</span>
                             </div>
-                            <ArrowRight className="h-3 w-3 text-slate-600" />
+                            <ArrowRight className="h-3 w-3 text-slate-400" />
                           </button>
 
                           {/* Picker dropdown (reuses same state) */}
@@ -7535,7 +7535,7 @@ export default function PurchasePage() {
                                 </div>
                               ) : filteredItemOptions.length === 0 && !showQuickAddItem ? (
                                 <div className="py-6 text-center px-3">
-                                  <Package className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                                  <Package className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                                   <p className="text-[11px] text-slate-400 mb-3">Tidak ada item yang cocok</p>
                                 </div>
                               ) : !showQuickAddItem ? (
@@ -7690,7 +7690,7 @@ export default function PurchasePage() {
                         >
                           <Settings2 className="h-3 w-3" />
                           <span>Batch &amp; Kedaluwarsa</span>
-                          <span className="text-slate-600 font-normal ml-1">(opsional)</span>
+                          <span className="text-slate-400 font-normal ml-1">(opsional)</span>
                           <ChevronDown className={cn('h-3 w-3 ml-auto transition-transform duration-200', poEditAdvancedOpen.has(idx) && 'rotate-180')} />
                         </button>
                         {poEditAdvancedOpen.has(idx) && (
@@ -7824,7 +7824,7 @@ export default function PurchasePage() {
                       )
                     })}
                   </div>
-                  <p className="text-[9px] text-slate-600 pt-0.5">HPP final dihitung backend setelah simpan (weighted average untuk item existing).</p>
+                  <p className="text-[9px] text-slate-400 pt-0.5">HPP final dihitung backend setelah simpan (weighted average untuk item existing).</p>
                 </div>
               )}
 
@@ -8298,7 +8298,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8323,7 +8323,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8348,7 +8348,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8373,7 +8373,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8398,7 +8398,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8420,7 +8420,7 @@ export default function PurchasePage() {
                   <div className="mt-2 space-y-1">
                     {invDeleteBlocked.blockers?.map((b, i) => (
                       <div key={i} className="flex items-center gap-2 text-slate-400 text-xs">
-                        <span className="text-slate-600">•</span> {b}
+                        <span className="text-slate-400">•</span> {b}
                       </div>
                     ))}
                   </div>
@@ -8688,7 +8688,7 @@ export default function PurchasePage() {
                     <Plus className="h-3.5 w-3.5" />
                     Buat Kategori Pertama
                   </Button>
-                  <p className="text-[10px] text-slate-600 mt-3 flex items-center justify-center gap-1">
+                  <p className="text-[10px] text-slate-400 mt-3 flex items-center justify-center gap-1">
                     <Sparkles className="h-2.5 w-2.5" />
                     Tip: Gunakan warna berbeda untuk membedakan tipe item
                   </p>
@@ -8780,7 +8780,7 @@ export default function PurchasePage() {
                                   {c._count.items} item
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/[0.03] text-[11px] text-slate-600 font-medium">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/[0.03] text-[11px] text-slate-400 font-medium">
                                   kosong
                                 </span>
                               )}
@@ -9209,7 +9209,7 @@ export default function PurchasePage() {
                               {/* Variant list */}
                               {itemVariants.length === 0 ? (
                                 <div className="py-3 text-center">
-                                  <Tags className="h-5 w-5 text-slate-600 mx-auto mb-1.5" />
+                                  <Tags className="h-5 w-5 text-slate-400 mx-auto mb-1.5" />
                                   <p className="text-[11px] text-slate-500">Klik "Tambah Varian" untuk menambahkan varian produk ini</p>
                                 </div>
                               ) : (
@@ -9286,7 +9286,7 @@ export default function PurchasePage() {
                       )}>
                         {postStep > s ? <CheckCircle2 className="h-3 w-3" /> : s}
                       </span>
-                      {s < 3 && <ArrowRight className="h-2 w-2 text-slate-600" />}
+                      {s < 3 && <ArrowRight className="h-2 w-2 text-slate-400" />}
                     </div>
                   ))}
                 </div>
@@ -9296,7 +9296,7 @@ export default function PurchasePage() {
               <div className="space-y-3">
                 {selectedInvItems.length === 0 ? (
                   <div className="py-8 text-center">
-                    <Package className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                    <Package className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                     <p className="text-xs text-slate-400">Tidak ada item terpilih</p>
                   </div>
                 ) : (
@@ -9417,7 +9417,7 @@ export default function PurchasePage() {
                     <span className="text-[11px] text-slate-400">HPP Otomatis (dari komposisi)</span>
                     <span className="text-xs font-bold text-emerald-400">{formatCurrency(postEstimatedHpp)}</span>
                   </div>
-                  <p className="text-[10px] text-slate-600">Dihitung dari total qty × HPP item. HPP akan otomatis terupdate saat ada pembelian baru.</p>
+                  <p className="text-[10px] text-slate-400">Dihitung dari total qty × HPP item. HPP akan otomatis terupdate saat ada pembelian baru.</p>
                 </div>
 
                 {/* Variant toggle — always visible */}
@@ -9912,7 +9912,7 @@ export default function PurchasePage() {
                         : 'text-emerald-400'
                       return (
                         <span className={cn('text-xs font-medium', expColor)}>
-                          {expDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          {formatDateID(expDate)}
                           <span className="text-slate-500"> ({daysLeft < 0 ? `${Math.abs(daysLeft)}h lalu` : `${daysLeft}h lagi`})</span>
                         </span>
                       )
@@ -9956,9 +9956,9 @@ export default function PurchasePage() {
                 <TabsContent value="products" className="mt-3">
                   {invDetailData.linkedProducts.length === 0 ? (
                     <div className="py-8 text-center">
-                      <Link2 className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                      <Link2 className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                       <p className="text-xs text-slate-500">Item ini belum ditautkan ke produk manapun.</p>
-                      <p className="text-[10px] text-slate-600 mt-1">Gunakan komposisi di form produk untuk menautkan.</p>
+                      <p className="text-[10px] text-slate-400 mt-1">Gunakan komposisi di form produk untuk menautkan.</p>
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto overflow-x-hidden pr-1">
@@ -9997,9 +9997,9 @@ export default function PurchasePage() {
                 <TabsContent value="movements" className="mt-3">
                   {invDetailData.movements.length === 0 ? (
                     <div className="py-8 text-center">
-                      <PackageOpen className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                      <PackageOpen className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                       <p className="text-xs text-slate-400 mb-1">Belum ada riwayat stok</p>
-                      <p className="text-[10px] text-slate-600">Stok akan tercatat setelah pembelian pertama atau migrasi data</p>
+                      <p className="text-[10px] text-slate-400">Stok akan tercatat setelah pembelian pertama atau migrasi data</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -10038,13 +10038,13 @@ export default function PurchasePage() {
                                 {formatNumber(m.previousStock)} → {formatNumber(m.newStock)}
                               </span>
                               {m.userName && (
-                                <span className="text-[10px] text-slate-600 truncate">• {m.userName}</span>
+                                <span className="text-[10px] text-slate-400 truncate">• {m.userName}</span>
                               )}
                             </div>
                             {m.notes && (
                               <p className="text-[10px] text-slate-500 mt-0.5 truncate">{m.notes}</p>
                             )}
-                            <p className="text-[9px] text-slate-600 mt-0.5">{formatDate(m.createdAt)}</p>
+                            <p className="text-[9px] text-slate-400 mt-0.5">{formatDate(m.createdAt)}</p>
                           </div>
                         </div>
                       ))}
@@ -10098,7 +10098,7 @@ export default function PurchasePage() {
                     </div>
                   ) : batchTimeline.length === 0 ? (
                     <div className="py-8 text-center">
-                      <Hash className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                      <Hash className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                       <p className="text-xs text-slate-500">Belum ada data batch untuk item ini.</p>
                     </div>
                   ) : (
@@ -10212,7 +10212,7 @@ export default function PurchasePage() {
 
             {!batchSearchLoading && !batchSearchResult && (
               <div className="py-8 text-center">
-                <Hash className="h-8 w-8 text-slate-600 mx-auto mb-3" />
+                <Hash className="h-8 w-8 text-slate-400 mx-auto mb-3" />
                 <p className="text-sm text-slate-400 mb-1">Cari Nomor Batch</p>
                 <p className="text-xs text-slate-500 mb-4">Masukkan nomor batch untuk melacak stok, expiry, dan riwayat penggunaan</p>
                 <div className="rounded-lg bg-white/[0.02] border border-white/[0.04] p-3 text-left max-w-xs mx-auto">
@@ -10228,7 +10228,7 @@ export default function PurchasePage() {
 
             {!batchSearchLoading && batchSearchQuery.trim() && !batchSearchResult && (
               <div className="py-6 text-center rounded-xl bg-red-500/[0.03] border border-red-500/10">
-                <Search className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                <Search className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                 <p className="text-sm text-slate-400">Batch <span className="font-mono text-white">"{batchSearchQuery.trim()}"</span> tidak ditemukan</p>
                 <p className="text-xs text-slate-500 mt-1">Pastikan nomor batch sudah benar dan tercatat di sistem</p>
               </div>
@@ -10388,7 +10388,7 @@ export default function PurchasePage() {
 
             {!wasteReportLoading && !wasteReportData && (
               <div className="py-6 text-center">
-                <Flame className="h-8 w-8 text-slate-600 mx-auto mb-3" />
+                <Flame className="h-8 w-8 text-slate-400 mx-auto mb-3" />
                 <p className="text-sm text-slate-400 mb-1">Cek Kerugian Kadaluarsa</p>
                 <p className="text-xs text-slate-500 mb-4 max-w-xs mx-auto">Lihat item yang sudah kadaluarsa dan hitung estimasi kerugian modal berdasarkan HPP</p>
                 <div className="rounded-lg bg-white/[0.02] border border-white/[0.04] p-3 text-left max-w-xs mx-auto">
@@ -10429,7 +10429,7 @@ export default function PurchasePage() {
                           </div>
                           <div className="text-right shrink-0">
                             <p className="text-[11px] text-red-400 font-semibold">-{formatCurrency(item.totalLoss)}</p>
-                            <p className="text-[9px] text-slate-600">{formatCurrency(item.unitCost)}/{item.baseUnit}</p>
+                            <p className="text-[9px] text-slate-400">{formatCurrency(item.unitCost)}/{item.baseUnit}</p>
                           </div>
                         </div>
                       </div>
@@ -10437,7 +10437,7 @@ export default function PurchasePage() {
                   </div>
                 ) : (
                   <div className="py-8 text-center">
-                    <Flame className="h-6 w-6 text-slate-600 mx-auto mb-2" />
+                    <Flame className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                     <p className="text-xs text-emerald-400 flex items-center justify-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Tidak ada waste pada periode ini!
@@ -10516,7 +10516,7 @@ export default function PurchasePage() {
                   </div>
                 ) : (
                   <>
-                    <Upload className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-slate-400" />
                     <p className="text-xs text-slate-400">Drag & drop file Excel/CSV di sini</p>
                   </>
                 )}

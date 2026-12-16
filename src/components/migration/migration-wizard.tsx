@@ -319,7 +319,7 @@ export function MigrationWizard() {
                           'flex items-center justify-center h-6 w-6 rounded-full text-[10px] font-bold transition-all duration-300',
                           isActive
                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-white/[0.04] text-slate-600 border border-white/[0.08]',
+                            : 'bg-white/[0.04] text-slate-400 border border-white/[0.08]',
                         )}
                       >
                         {i < currentIdx ? <Check className="h-3 w-3" /> : i + 1}
@@ -327,7 +327,7 @@ export function MigrationWizard() {
                       <span
                         className={cn(
                           'text-xs font-medium transition-colors',
-                          isCurrent ? 'text-white' : isActive ? 'text-slate-400' : 'text-slate-600',
+                          isCurrent ? 'text-white' : isActive ? 'text-slate-400' : 'text-slate-400',
                         )}
                       >
                         {label}
@@ -662,7 +662,7 @@ export function MigrationWizard() {
                                 ) : (
                                   <div className="h-3 w-3 rounded-full border border-slate-600 shrink-0" />
                                 )}
-                                <span className={cn('tabular-nums', status === 'done' ? 'text-slate-300' : status === 'in_progress' ? 'text-cyan-300 font-semibold' : status === 'failed' ? 'text-red-300' : 'text-slate-600')}>
+                                <span className={cn('tabular-nums', status === 'done' ? 'text-slate-300' : status === 'in_progress' ? 'text-cyan-300 font-semibold' : status === 'failed' ? 'text-red-300' : 'text-slate-400')}>
                                   Batch {i + 1}
                                 </span>
                                 {batch?.status === 'COMPLETED' && (

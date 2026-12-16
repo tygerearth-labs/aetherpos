@@ -366,7 +366,7 @@ export function PaymentDialog({
                           onChange={(e) => onPaidAmountChange(e.target.value)}
                           placeholder="0"
                           inputMode="numeric"
-                          className="h-14 sm:h-12 text-lg sm:text-base font-bold bg-white/[0.03] border-white/[0.08] text-white placeholder:text-slate-600 rounded-xl text-right pr-14 tabular-nums"
+                          className="h-14 sm:h-12 text-lg sm:text-base font-bold bg-white/[0.03] border-white/[0.08] text-white placeholder:text-slate-400 rounded-xl text-right pr-14 tabular-nums"
                         />
                         <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">Rp</span>
                       </div>

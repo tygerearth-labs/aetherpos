@@ -5,17 +5,19 @@ import { useSession } from 'next-auth/react'
 import { usePlan } from '@/hooks/use-plan'
 import { usePageStore } from '@/hooks/use-page-store'
 import { useDashboard, useInsights, useForecast } from '@/hooks/use-dashboard'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sparkles, Crown } from 'lucide-react'
-import { HealthRing } from '@/components/dashboard/dashboard-charts'
-import { StatCards } from '@/components/dashboard/stat-cards'
-import { QuickActions } from '@/components/dashboard/quick-actions'
+import { StatTilesSkeleton } from '@/components/dashboard/bento-skeleton'
+import {
+  RevenueTile, TransactionsTile, ProfitTile, LowStockTile, ProductsTile,
+  PosCtaTile, QuickActionsTile, HealthTile,
+} from '@/components/dashboard/bento-tiles'
 import { AnalyticsTabs } from '@/components/dashboard/analytics-tabs'
-import { SalesProductsCard, InsightsSection, InventoryAlertsSection, ScoreExplanationDialog, InventoryFreshnessWidget, ExpiryHeatmapWidget, ExpiryAlertBanner } from '@/components/dashboard/dashboard-sections'
+import { SalesProductsCard, InventoryAlertsSection, ScoreExplanationDialog, InventoryFreshnessWidget, ExpiryHeatmapWidget, ExpiryAlertBanner, InsightsSection } from '@/components/dashboard/dashboard-sections'
 import { EnterpriseBubbleChart, PendingTransfersSection, InventoryPredictionSection } from '@/components/dashboard/enterprise-sections'
+import { ErrorState } from '@/components/shared/state-components'
 import { MigrationBanner } from '@/components/migration/migration-banner'
 import { PartialMigrationCard } from '@/components/migration/partial-migration-card'
 
@@ -50,19 +52,6 @@ function formatDateNow(): string {
   }).format(new Date())
 }
 
-/** Section label used as a subtle divider between groups */
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2 pt-2">
-      <div className="h-px flex-1 bg-white/[0.04]" />
-      <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest shrink-0">
-        {children}
-      </span>
-      <div className="h-px flex-1 bg-white/[0.04]" />
-    </div>
-  )
-}
-
 // ════════════════════════════════════════════════════════════
 // Main Component
 // ════════════════════════════════════════════════════════════
@@ -79,7 +68,9 @@ export default function DashboardPage() {
   const showEnterprise = isOwner && isEnterprise && hasMultiOutlet
 
   // ── TanStack Query data ──
-  const { data: stats, isLoading } = useDashboard()
+  // UX AUDIT FIX (C2): isError + refetch are now consumed — a failed fetch
+  // renders an actionable ErrorState instead of an eternal skeleton.
+  const { data: stats, isLoading, isError, refetch } = useDashboard()
   const { data: insightData, isLoading: insightLoading, refetch: refetchInsights } = useInsights(!!isOwner && !!hasAiInsights)
   const { data: forecastData, isLoading: forecastLoading } = useForecast(!!isOwner && !!hasForecasting)
   const [scoreDialogOpen, setScoreDialogOpen] = useState(false)
@@ -114,51 +105,35 @@ export default function DashboardPage() {
   const showPartialMigrationCard =
     isOwner && productCount > 0 && !partialMigrationDismissed
 
+  // ── UX AUDIT FIX (C2): error state — never leave the user on an eternal skeleton ──
+  if (isError) {
+    return (
+      <ErrorState
+        title="Data dashboard tidak termuat"
+        message="Periksa koneksi internet Anda, lalu coba lagi. Bila masalah berlanjut, data terakhir tetap tersimpan di perangkat."
+        retryAction={{ label: 'Coba Lagi', onClick: () => refetch() }}
+      />
+    )
+  }
+
   // ── Loading Skeleton ──
   if (isLoading || !stats) {
-    return (
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <Skeleton className="h-7 w-52 bg-white/[0.04]" />
-          <Skeleton className="h-3.5 w-64 bg-white/[0.04]" />
-        </div>
-        <Skeleton className="h-56 bg-nebula rounded-2xl" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 bg-nebula rounded-xl" />)}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Skeleton className="h-52 bg-nebula rounded-2xl" />
-          <Skeleton className="h-52 bg-nebula rounded-2xl" />
-        </div>
-      </div>
-    )
+    return <StatTilesSkeleton />
   }
 
   return (
     <motion.div className="space-y-4" variants={containerVariants} initial="hidden" animate="visible">
 
       {/* ═══════════════════════════════════════════════════
-          SECTION 1 — Header & Health
-          (welcome + health ring + migration + upgrade + quick actions)
+          HEADER — greeting & date (health ring moved into the bento)
           ═══════════════════════════════════════════════════ */}
       <motion.div variants={itemVariants} className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-xl font-bold text-white tracking-tight">
             {getGreeting()}, {session?.user?.name?.split(' ')[0] ?? 'User'}
           </h1>
-          <p className="text-sm text-slate-500">{formatDateNow()}</p>
+          <p className="text-sm text-slate-400">{formatDateNow()}</p>
         </div>
-        {isOwner && insightData && (
-          <div className="flex items-center gap-2">
-            <div className="text-right hidden sm:block">
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-medium">Health Score</p>
-              <p className={`text-xs font-semibold ${insightData.healthScore >= 75 ? 'theme-text' : insightData.healthScore >= 50 ? 'text-amber-400' : 'text-red-400'}`}>
-                {insightData.healthScore >= 75 ? 'Sehat' : insightData.healthScore >= 50 ? 'Perhatian' : 'Kritis'}
-              </p>
-            </div>
-            <HealthRing score={insightData.healthScore} onClick={() => setScoreDialogOpen(true)} />
-          </div>
-        )}
       </motion.div>
 
       {/* Migration Banner (New User: 0 Products) */}
@@ -166,10 +141,7 @@ export default function DashboardPage() {
         <MigrationBanner showBanner={showMigrationBanner} />
       </motion.div>
 
-      {/* MIG-PARTIAL — State 2: Partial Migration Card (productCount > 0).
-          Opens the exact same Migration Wizard with entryMode=PARTIAL.
-          Dismiss only hides this card; the wizard stays reachable from
-          Products → Import Excel (Wizard). */}
+      {/* MIG-PARTIAL — State 2: Partial Migration Card (productCount > 0). */}
       <AnimatePresence>
         {showPartialMigrationCard && (
           <PartialMigrationCard onDismiss={dismissPartialMigrationCard} />
@@ -193,39 +165,41 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
-      {/* Quick Actions — promoted into header utility row */}
-      <motion.div variants={itemVariants}>
-        <QuickActions />
-      </motion.div>
-
       {/* ═══════════════════════════════════════════════════
-          SECTION 2 — Ringkasan (KPIs)
+          BENTO GRID — one asymmetric canvas instead of stacked sections
+          (uxui-evaluator: progressive disclosure + visual hierarchy;
+           tasteful-ui: every tile is a door with an explicit next action)
           ═══════════════════════════════════════════════════ */}
-      <SectionLabel>Ringkasan</SectionLabel>
-      <motion.div variants={itemVariants}>
-        <StatCards stats={stats} isOwner={isOwner} />
-      </motion.div>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-3">
+        {/* Row 1 — hero metrics */}
+        <RevenueTile stats={stats} />
+        <TransactionsTile stats={stats} />
+        {isOwner && <ProfitTile stats={stats} />}
 
-      {/* ═══════════════════════════════════════════════════
-          SECTION 3 — Penjualan & Produk (moved UP — primary activity)
-          ═══════════════════════════════════════════════════ */}
-      <SectionLabel>Penjualan &amp; Produk</SectionLabel>
-      <motion.div variants={itemVariants}>
-        <SalesProductsCard
-          lowStockList={stats.lowStockList}
-          lowStockVariantList={stats.lowStockVariantList}
-          lowStockVariants={stats.lowStockVariants}
-          fallbackCustomers={stats.topCustomers}
-        />
-      </motion.div>
+        {/* Row 2 — alerts + actions (grid selalu 12 kolom penuh di semua role) */}
+        <LowStockTile stats={stats} />
+        <ProductsTile stats={stats} />
+        {!isOwner && <PosCtaTile mobileSpan={1} />}
+        <QuickActionsTile layout={isOwner ? 'stack' : 'row'} />
+        {/* Health tile saat insight engine aktif; CTA kasir mengisi sisanya */}
+        {isOwner && insightData && (
+          <HealthTile score={insightData.healthScore} onExplain={() => setScoreDialogOpen(true)} />
+        )}
+        {isOwner && !insightData && <PosCtaTile mobileSpan={2} />}
 
-      {/* ═══════════════════════════════════════════════════
-          SECTION 4 — Analitik & Prediksi (owner only)
-          ═══════════════════════════════════════════════════ */}
-      {isOwner && (
-        <>
-          <SectionLabel>Analitik &amp; Prediksi</SectionLabel>
-          <motion.div variants={itemVariants}>
+        {/* Penjualan & Produk — span penuh */}
+        <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">
+          <SalesProductsCard
+            lowStockList={stats.lowStockList}
+            lowStockVariantList={stats.lowStockVariantList}
+            lowStockVariants={stats.lowStockVariants}
+            fallbackCustomers={stats.topCustomers}
+          />
+        </motion.div>
+
+        {/* Analitik & Prediksi — owner only */}
+        {isOwner && (
+          <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">
             <AnalyticsTabs
               stats={stats}
               forecastData={forecastData ?? null}
@@ -235,62 +209,45 @@ export default function DashboardPage() {
               isPro={isPro}
             />
           </motion.div>
-        </>
-      )}
+        )}
 
-      {/* ═══════════════════════════════════════════════════
-          SECTION 5 — Inteligensi Inventori (MERGED)
-          Expiry banner + Freshness + Heatmap + Stock alerts
-          ═══════════════════════════════════════════════════ */}
-      <SectionLabel>Inteligensi Inventori</SectionLabel>
+        {/* Expiry alert banner — auto-hides if no alerts */}
+        <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">
+          <ExpiryAlertBanner
+            onShowDetail={() => {
+              expiryHeatmapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            }}
+          />
+        </motion.div>
 
-      {/* Expiry alert banner — auto-hides if no alerts */}
-      <motion.div variants={itemVariants}>
-        <ExpiryAlertBanner
-          onShowDetail={() => {
-            expiryHeatmapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          }}
-        />
-      </motion.div>
-
-      {/* Freshness Score + Expiry Heatmap (2-col) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <motion.div variants={itemVariants}>
+        {/* Freshness Score + Expiry Heatmap (2 bento tiles) */}
+        <motion.div variants={itemVariants} className="col-span-2 md:col-span-2 lg:col-span-6">
           <InventoryFreshnessWidget />
         </motion.div>
-        <motion.div variants={itemVariants} ref={expiryHeatmapRef}>
+        <motion.div variants={itemVariants} ref={expiryHeatmapRef} className="col-span-2 md:col-span-2 lg:col-span-6">
           <ExpiryHeatmapWidget />
         </motion.div>
-      </div>
 
-      {/* Stock endurance alerts — auto-hides if no critical/warning */}
-      <motion.div variants={itemVariants}>
-        <InventoryAlertsSection stats={stats} />
-      </motion.div>
+        {/* Stock endurance alerts — auto-hides if no critical/warning */}
+        <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">
+          <InventoryAlertsSection stats={stats} />
+        </motion.div>
 
-      {/* ═══════════════════════════════════════════════════
-          SECTION 6 — Multi-Outlet Intelligence (Enterprise — moved to BOTTOM)
-          ═══════════════════════════════════════════════════ */}
-      {showEnterprise && (
-        <>
-          <SectionLabel>Multi-Outlet Intelligence</SectionLabel>
-
-          {/* Row: Bubble Chart (7) + Pending Transfers (5) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <motion.div variants={itemVariants} className="lg:col-span-7">
+        {/* Multi-Outlet Intelligence (Enterprise) */}
+        {showEnterprise && (
+          <>
+            <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-7">
               <EnterpriseBubbleChart />
             </motion.div>
-            <motion.div variants={itemVariants} className="lg:col-span-5">
+            <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-5">
               <PendingTransfersSection />
             </motion.div>
-          </div>
-
-          {/* Row: Inventory Prediction (full width) */}
-          <motion.div variants={itemVariants}>
-            <InventoryPredictionSection />
-          </motion.div>
-        </>
-      )}
+            <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">
+              <InventoryPredictionSection />
+            </motion.div>
+          </>
+        )}
+      </div>
 
       {/* Score Explanation Dialog */}
       {isOwner && insightData && (
