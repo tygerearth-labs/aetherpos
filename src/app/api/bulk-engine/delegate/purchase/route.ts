@@ -387,6 +387,7 @@ async function buildCreatePayload(
 async function buildEditPayload(
   group: PoGroup,
   outletId: string,
+  preload: DelegatePreload,
 ): Promise<{
   payload: Record<string, unknown> | null
   poId: string | null

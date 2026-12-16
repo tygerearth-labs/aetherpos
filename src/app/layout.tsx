@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { PwaRegister } from "@/components/pwa-register";
 import { QueryProvider } from "@/providers/query-provider";
+import { buildThemeBootstrapScript } from "@/lib/theme-colors";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -110,6 +111,10 @@ export default function RootLayout({
           <meta name="google-site-verification" content="VsWEaPz4cbLVlP1Q1v0m1E445vTDMRvNlvLB0HrymZ8" />
           <link rel="canonical" href="https://aethergo.id" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+          {/* UX AUDIT FIX (S3): apply the cached accent color BEFORE first paint.
+              Without this the page always flashed the default cyan until the
+              /api/settings fetch resolved (FOUC). */}
+          <script dangerouslySetInnerHTML={{ __html: buildThemeBootstrapScript() }} />
         </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-deep-space text-slate-100 overflow-x-hidden`}

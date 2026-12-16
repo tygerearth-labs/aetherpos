@@ -476,3 +476,39 @@ button[data-state="active"].theme-tab-trigger {
 .theme-scrollbar::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--theme-500) 40%, transparent);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   UX AUDIT FIX (S6) — Respect prefers-reduced-motion
+   Users with vestibular disorders / reduced-motion preference
+   get a calm, animation-free UI. Applies to CSS animations and
+   transitions; JS animations should additionally use
+   useReducedMotion() from framer-motion.
+   ═══════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BENTO GRID (dashboard) — shared tile tokens
+   ═══════════════════════════════════════════════════════════ */
+.bento-tile {
+  @apply bg-nebula/80 rounded-2xl overflow-hidden relative;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+}
+.bento-tile:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.bento-tile-clickable {
+  @apply cursor-pointer transition-all duration-200;
+}
+.bento-tile-clickable:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
