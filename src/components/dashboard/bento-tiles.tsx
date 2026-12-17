@@ -374,7 +374,7 @@ export function RevenueTile({ stats }: { stats: DashboardStats }) {
     <motion.div variants={tileVariants} className="col-span-2 lg:col-span-6">
       <Popover>
         <PopoverTrigger asChild>
-          <Card className="bento-tile bento-tile-clickable group" role="button" aria-label="Detail pendapatan hari ini">
+          <Card className="bento-tile bento-tile-clickable group h-full" role="button" aria-label="Detail pendapatan hari ini">
             <div className="absolute inset-0 bg-gradient-to-br theme-gradient-subtle" />
             <CardContent className="p-4 sm:p-5 relative h-full flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between">
@@ -437,14 +437,14 @@ export function RevenueTile({ stats }: { stats: DashboardStats }) {
   )
 }
 
-/** Tile transaksi (lg:col-span-3) */
-export function TransactionsTile({ stats }: { stats: DashboardStats }) {
+/** Tile transaksi — owner lg:col-span-3; crew (tanpa Profit) lg:col-span-6 agar baris tetap penuh */
+export function TransactionsTile({ stats, span = 3 }: { stats: DashboardStats; span?: 3 | 6 }) {
   const aov = stats.todayTransactions > 0 ? stats.todayRevenue / stats.todayTransactions : 0
   return (
-    <motion.div variants={tileVariants} className="lg:col-span-3">
+    <motion.div variants={tileVariants} className={span === 6 ? 'col-span-2 md:col-span-2 lg:col-span-6' : 'lg:col-span-3'}>
       <Popover>
         <PopoverTrigger asChild>
-          <Card className="bento-tile bento-tile-clickable group" role="button" aria-label="Detail transaksi hari ini">
+          <Card className="bento-tile bento-tile-clickable group h-full" role="button" aria-label="Detail transaksi hari ini">
             <CardContent className="p-4 h-full flex flex-col justify-between gap-2">
               <div className="flex items-start justify-between">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.04] flex items-center justify-center text-slate-300 shrink-0">
@@ -482,7 +482,7 @@ export function ProfitTile({ stats }: { stats: DashboardStats }) {
     <motion.div variants={tileVariants} className="lg:col-span-3">
       <Popover>
         <PopoverTrigger asChild>
-          <Card className="bg-nebula border border-amber-500/10 rounded-2xl overflow-hidden relative bento-tile-clickable group" role="button" aria-label="Detail profit hari ini">
+          <Card className="bg-nebula border border-amber-500/10 rounded-2xl overflow-hidden relative bento-tile-clickable group h-full" role="button" aria-label="Detail profit hari ini">
             <div className="absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] to-transparent" />
             <CardContent className="p-4 h-full flex flex-col justify-between gap-2 relative">
               <div className="flex items-start justify-between">
@@ -520,12 +520,12 @@ export function LowStockTile({ stats }: { stats: DashboardStats }) {
   const topItems = [...(stats.lowStockList ?? []), ...(stats.lowInventoryList ?? []).map(i => ({ id: i.id, name: i.name, stock: i.stock, lowStockAlert: i.lowStockAlert }))].slice(0, 3)
 
   return (
-    <motion.div variants={tileVariants} className="lg:col-span-3">
+    <motion.div variants={tileVariants} className="md:col-span-2 lg:col-span-3">
       <Popover>
         <PopoverTrigger asChild>
           <Card
             className={cn(
-              'bento-tile bento-tile-clickable group border',
+              'bento-tile bento-tile-clickable group border h-full',
               hasAlert ? 'border-red-500/20' : 'border-white/[0.06]',
             )}
             role="button"
@@ -591,9 +591,9 @@ export function LowStockTile({ stats }: { stats: DashboardStats }) {
 /** Tile produk (pengisi grid — menampilkan jumlah produk, lg:col-span-3) */
 export function ProductsTile({ stats }: { stats: DashboardStats }) {
   return (
-    <motion.div variants={tileVariants} className="lg:col-span-3">
+    <motion.div variants={tileVariants} className="md:col-span-2 lg:col-span-3">
       <Card
-        className="bento-tile bento-tile-clickable"
+        className="bento-tile bento-tile-clickable h-full"
         role="button"
         tabIndex={0}
         aria-label="Kelola produk"
@@ -618,12 +618,12 @@ export function ProductsTile({ stats }: { stats: DashboardStats }) {
   )
 }
 
-/** Tile CTA kasir — pengisi grid (mobileSpan=2 penuh di mobile; mobileSpan=1 berdampingan) */
-export function PosCtaTile({ mobileSpan = 2 }: { mobileSpan?: 1 | 2 }) {
+/** Tile CTA kasir — pengisi grid 3 kolom (mobile penuh 2 kolom) */
+export function PosCtaTile() {
   return (
-    <motion.div variants={tileVariants} className={cn('lg:col-span-3', mobileSpan === 2 ? 'col-span-2' : 'col-span-1')}>
+    <motion.div variants={tileVariants} className="col-span-2 md:col-span-2 lg:col-span-3">
       <Card
-        className="bento-tile bento-tile-clickable"
+        className="bento-tile bento-tile-clickable h-full"
         role="button"
         tabIndex={0}
         aria-label="Buka kasir POS"
@@ -659,8 +659,8 @@ export function QuickActionsTile({ layout = 'stack' }: { layout?: 'stack' | 'row
   ]
 
   return (
-    <motion.div variants={tileVariants} className={layout === 'stack' ? 'col-span-2 lg:col-span-3' : 'col-span-2 lg:col-span-6'}>
-      <Card className="bento-tile">
+    <motion.div variants={tileVariants} className={layout === 'stack' ? 'col-span-2 md:col-span-2 lg:col-span-3' : 'col-span-2 md:col-span-4 lg:col-span-6'}>
+      <Card className="bento-tile h-full">
         <CardContent className="p-4 h-full flex flex-col justify-between gap-3">
           <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Aksi Cepat</p>
           <div className={cn('grid gap-2', layout === 'stack' ? 'grid-cols-1' : 'grid-cols-3')}>
@@ -693,8 +693,8 @@ export function HealthTile({ score, onExplain }: { score: number; onExplain: () 
   const status = score >= 75 ? 'Sehat' : score >= 50 ? 'Perhatian' : 'Kritis'
   const statusColor = score >= 75 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400'
   return (
-    <motion.div variants={tileVariants} className="col-span-2 lg:col-span-3">
-      <Card className="bento-tile">
+    <motion.div variants={tileVariants} className="col-span-2 md:col-span-2 lg:col-span-3">
+      <Card className="bento-tile h-full">
         <CardContent className="p-4 h-full flex flex-col justify-between gap-3">
           <div className="flex items-start justify-between">
             <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Kesehatan Bisnis</p>

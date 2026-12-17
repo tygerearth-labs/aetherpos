@@ -171,21 +171,22 @@ export default function DashboardPage() {
            tasteful-ui: every tile is a door with an explicit next action)
           ═══════════════════════════════════════════════════ */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-3">
-        {/* Row 1 — hero metrics */}
+        {/* Row 1 — hero metrics (owner: 6+3+3=12; crew: 6+6=12 — tanpa lubang) */}
         <RevenueTile stats={stats} />
-        <TransactionsTile stats={stats} />
+        <TransactionsTile stats={stats} span={isOwner ? 3 : 6} />
         {isOwner && <ProfitTile stats={stats} />}
 
-        {/* Row 2 — alerts + actions (grid selalu 12 kolom penuh di semua role) */}
+        {/* Row 2 — alerts + actions: semua tile 3 kolom (lg) / 2 kolom (md) sehingga
+            setiap baris penuh 12 di semua kombinasi role × device */}
         <LowStockTile stats={stats} />
         <ProductsTile stats={stats} />
-        {!isOwner && <PosCtaTile mobileSpan={1} />}
-        <QuickActionsTile layout={isOwner ? 'stack' : 'row'} />
+        {!isOwner && <PosCtaTile />}
+        <QuickActionsTile />
         {/* Health tile saat insight engine aktif; CTA kasir mengisi sisanya */}
         {isOwner && insightData && (
           <HealthTile score={insightData.healthScore} onExplain={() => setScoreDialogOpen(true)} />
         )}
-        {isOwner && !insightData && <PosCtaTile mobileSpan={2} />}
+        {isOwner && !insightData && <PosCtaTile />}
 
         {/* Penjualan & Produk — span penuh */}
         <motion.div variants={itemVariants} className="col-span-2 md:col-span-4 lg:col-span-12">

@@ -10,8 +10,14 @@ datasource db {
   // so it also runs on SQLite for quick local tests, but the canonical source
   // + migration target is PostgreSQL (verified via isolated PG instance on
   // port 5433, see scripts/pg-start.ts).
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  //
+  // Production target: Neon (Vercel deploy).
+  //   DATABASE_URL = pooled connection string (host contains "-pooler") → app runtime
+  //   DIRECT_URL   = direct (non-pooled) connection string → prisma migrate
+  // If DIRECT_URL is not set, Prisma falls back to DATABASE_URL.
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ==================== OUTLET GROUP (Multi-Outlet) ====================
@@ -191,12 +197,12 @@ model Transaction {
   note          String?
   outletId      String
   customerId    String?
-  userId        String
+  userId        String?                     // Null saat crew pembuat sudah dihapus (riwayat tetap tersimpan)
   createdAt     DateTime @default(now())
 
   outlet           Outlet            @relation(fields: [outletId], references: [id])
   customer         Customer?         @relation(fields: [customerId], references: [id])
-  user             User              @relation(fields: [userId], references: [id])
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   items            TransactionItem[]
   loyaltyLogs      LoyaltyLog[]
   consumptionSnapshots TransactionConsumption[]
@@ -303,11 +309,11 @@ model AuditLog {
   sourceEntityId   String?         // id of the primary source entity
 
   outletId    String
-  userId      String
+  userId      String?                     // Null saat user penghapus sudah dihapus (audit trail tetap tersimpan)
   createdAt   DateTime @default(now())
 
   outlet  Outlet  @relation(fields: [outletId], references: [id])
-  user    User    @relation(fields: [userId], references: [id])
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([outletId, createdAt])
   @@index([outletId, eventType, createdAt])
@@ -428,7 +434,7 @@ model OutletTransfer {
   notes          String?                      // Notes / keterangan
   receivedById   String?                      // User who received (at destination)
   receivedAt     DateTime?                    // When received at destination
-  createdById    String                       // User who created the transfer
+  createdById    String?                      // User who created the transfer (null saat user dihapus)
   outletId       String                       // For audit trail (source outlet)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -437,7 +443,7 @@ model OutletTransfer {
   toOutlet     Outlet            @relation("TransferTo", fields: [toOutletId], references: [id])
   group        OutletGroup?      @relation(fields: [groupId], references: [id])
   groupId      String?           // Which group this transfer belongs to
-  createdBy    User              @relation("TransferCreator", fields: [createdById], references: [id])
+  createdBy    User?             @relation("TransferCreator", fields: [createdById], references: [id], onDelete: SetNull)
   receivedBy   User?             @relation("TransferReceiver", fields: [receivedById], references: [id])
   items        TransferItem[]
   inventoryTransferItems InventoryTransferItem[]
@@ -531,12 +537,12 @@ model PurchaseOrder {
   totalCost   Float    @default(0)
   notes       String?
   outletId    String
-  userId      String
+  userId      String?                     // Null saat crew pembuat PO sudah dihapus (riwayat tetap tersimpan)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   outlet    Outlet             @relation(fields: [outletId], references: [id], onDelete: Cascade)
-  createdBy  User               @relation(fields: [userId], references: [id])
+  createdBy  User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   supplier  Supplier?          @relation(fields: [supplierId], references: [id])
   items     PurchaseOrderItem[]
   batches    InventoryBatch[]
@@ -680,4 +686,31 @@ model InventoryTransferItem {
   transfer       OutletTransfer  @relation(fields: [transferId], references: [id], onDelete: Cascade)
   inventoryItem  InventoryItem   @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
   outlet         Outlet          @relation(fields: [outletId], references: [id])
+}
+// ==================== WEBMASTER SETTING (platform-global, key-value) ====================
+// Settings managed by the external webmaster (Command Center) via /api/webmaster/settings.
+// Known keys:
+//   whatsapp_number — WhatsApp number for "Lupa Password" notifications (format: 62xxxxxxxxxx)
+model WebmasterSetting {
+  key       String   @id // e.g. "whatsapp_number"
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ==================== PASSWORD RESET REQUEST (Fitur Lupa Password) ====================
+// Created when a user submits "Lupa password" on the login page.
+// The request is (1) stored for the webmaster's Command Center and
+// (2) handed back as a wa.me click-to-chat link so the user can send
+// their email to the webmaster's WhatsApp in one tap.
+model PasswordResetRequest {
+  id              String    @id @default(cuid())
+  email           String
+  note            String? // Optional message from the user
+  matchedAccounts String    @default("[]") // JSON string: [{name, role, outletName}]
+  status          String    @default("PENDING") // PENDING | HANDLED
+  handledAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
 }
