@@ -209,7 +209,7 @@ export const VALID_UNITS = [
   'pcs', 'ml', 'lt', 'gr', 'kg', 'box', 'pack', 'botol',
   'gelas', 'mangkuk', 'porsi', 'bungkus', 'sachet', 'dus',
   'rim', 'lembar', 'meter', 'cm', 'ons', 'roll', 'strip', 'ekor',
-  'butir', 'karton', 'lusin', 'slop', 'unit', 'liter',
+  'butir', 'karton', 'lusin', 'slop', 'unit', 'liter', 'karung',
 ] as const
 
 export type ValidUnit = typeof VALID_UNITS[number]

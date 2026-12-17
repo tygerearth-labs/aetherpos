@@ -73,7 +73,12 @@ export async function GET(request: NextRequest) {
       ['Wardah Lightening Day Cream', 'BTY-001', '8999999011001', 42000, 68000, ...(showStock ? [55] : []), 'pcs', 'Skincare Wajah', ...(showStock ? [14] : []), ...(showComposition ? [''] : [])],
       ['Serum Niacinamide 30ml', 'BTY-002', '', 85000, 145000, ...(showStock ? [38] : []), 'pcs', 'Serum', ...(showStock ? [10] : []), ...(showComposition ? [''] : [])],
       ['Sunscreen SPF50 PA++++ 50ml', 'BTY-003', '', 65000, 105000, ...(showStock ? [42] : []), 'pcs', 'Sun Care', ...(showStock ? [12] : []), ...(showComposition ? [''] : [])],
-      ['Lip Matte Creamy', 'BTY-004', '', 48000, 78000, ...(showStock ? [65] : []), 'pcs', 'Makeup Bibir', ...(showStock ? [16] : []), ...(showComposition ? [''] : [])],
+      // MIG-TEMPLATE-COLLISION-FIX: was 'Lip Matte Creamy' — the SAME name as
+      // the varian parent (VAR-BTY-002, below). Importing the untouched sample
+      // made the varian sheet attach shades to the non-varian product
+      // (existing-parent skip path). Sample data must be collision-free across
+      // sheets: Product/InventoryItem are @@unique([name, outletId]).
+      ['Lip Balm Strawberry', 'BTY-004', '', 48000, 78000, ...(showStock ? [65] : []), 'pcs', 'Makeup Bibir', ...(showStock ? [16] : []), ...(showComposition ? [''] : [])],
       ['Cushion Foundation Natural', 'BTY-005', '', 155000, 225000, ...(showStock ? [28] : []), 'pcs', 'Makeup Base', ...(showStock ? [8] : []), ...(showComposition ? [''] : [])],
       ['Bedak Tabur Two Way Cake', 'BTY-006', '', 72000, 115000, ...(showStock ? [48] : []), 'pcs', 'Makeup Wajah', ...(showStock ? [12] : []), ...(showComposition ? [''] : [])],
       ['Parfum Eau De Parfum 100ml', 'BTY-007', '', 185000, 295000, ...(showStock ? [32] : []), 'botol', 'Parfum', ...(showStock ? [8] : []), ...(showComposition ? [''] : [])],
